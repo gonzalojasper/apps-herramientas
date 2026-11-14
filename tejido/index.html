@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis herramientas · La Biblia del Tejido</title>
+<style>
+:root{--bg:#fbf6f1;--card:#fff;--ink:#2d2a28;--mut:#7a716b;--ac:#c2576b;--ac2:#8f3a4c;--ok:#4a8f6a;--line:#eadfd6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--ac);color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:var(--mut);font-size:14px}
+a.btn,button{display:inline-block;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit}
+button.sec,a.sec{background:#fff;color:var(--ac2);border:1px solid var(--ac)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;background:#fff}
+.res{background:#fdeff2;border-radius:12px;padding:14px;margin-top:14px;font-size:16px}
+.res b{color:var(--ac2)}.nota{font-size:12px;color:var(--mut);margin-top:10px}
+.back{display:inline-block;margin:0 0 12px;color:var(--ac2);font-weight:600;text-decoration:none;font-size:15px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.big{font-size:64px;font-weight:800;text-align:center;margin:8px 0;color:var(--ac2)}
+.cnt{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.cnt h3{margin:0;font-size:15px;display:flex;justify-content:space-between}
+.cnt h3 button{padding:4px 10px;font-size:13px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Mis herramientas de tejido</h1><p>Incluidas con La Biblia del Tejido</p></header>
+<main id="app"></main>
+<footer>Herramientas de uso personal. Los cálculos son orientativos: siempre tejé tu muestra.</footer>
+<script>
+(function(){
+var app=document.getElementById('app');
+function $(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild}
+function num(id){var v=parseFloat(String(document.getElementById(id).value).replace(',','.'));return isNaN(v)?0:v}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+
+/* ---------- Inicio ---------- */
+function home(){
+ app.innerHTML=
+ '<div class="card"><h2>🧶 Calculadora de lana</h2><p>Cuántos ovillos necesitás para tu proyecto, según el grosor y el talle.</p><a class="btn" href="#lana">Abrir</a></div>'+
+ '<div class="card"><h2>📏 Calculadora de muestra</h2><p>Pasá tu muestra de 10 cm a cuántos puntos montar y cuántas vueltas tejer.</p><a class="btn" href="#muestra">Abrir</a></div>'+
+ '<div class="card"><h2>🔢 Contador de vueltas</h2><p>Llevá la cuenta de tus vueltas y se guarda solo en tu celular.</p><a class="btn" href="#contador">Abrir</a></div>';
+}
+
+/* ---------- Calculadora de lana ---------- */
+var PROY={ // metros aprox. con lana "media" (aran/worsted)
+ bufanda:{n:'Bufanda (20×150 cm)',m:[250,250,250,250]},
+ gorro:{n:'Gorro',m:[110,120,140,160]},
+ mantita:{n:'Manta de bebé (80×80 cm)',m:[700,700,700,700]},
+ chaleco:{n:'Chaleco',m:[450,550,700,900]},
+ sueter:{n:'Suéter manga larga',m:[750,900,1100,1400]},
+ mantadulto:{n:'Manta grande (130×170 cm)',m:[1500,1500,1500,1500]}
+};
+var TAL=['S','M','L','XL'];
+var GROS={fina:1.45,media:1,gruesa:.7}; // multiplicador de metros según grosor
+function lana(){
+ var po='';for(var k in PROY)po+='<option value="'+k+'">'+PROY[k].n+'</option>';
+ app.innerHTML='<a class="back" href="#">← Volver</a><div class="card"><h2>🧶 Calculadora de lana</h2>'+
+ '<label>Proyecto</label><select id="p">'+po+'</select>'+
+ '<label>Talle (solo prendas)</label><select id="t"><option value="0">S</option><option value="1" selected>M</option><option value="2">L</option><option value="3">XL</option></select>'+
+ '<label>Grosor de la lana</label><select id="g"><option value="fina">Fina (agujas 2,5–3,5 mm)</option><option value="media" selected>Media (agujas 4–5 mm)</option><option value="gruesa">Gruesa (agujas 6–9 mm)</option></select>'+
+ '<label>Metros por ovillo (está en la etiqueta)</label><input id="m" type="number" inputmode="decimal" value="100">'+
+ '<button id="go" style="margin-top:14px;width:100%">Calcular</button><div id="r"></div>'+
+ '<p class="nota">Estimación orientativa para punto jersey. Con puntos calados o trenzas sumá un 15–25 %. Siempre conviene comprar un ovillo de más del mismo lote.</p></div>';
+ document.getElementById('go').onclick=function(){
+  var p=PROY[document.getElementById('p').value],t=+document.getElementById('t').value,
+  g=GROS[document.getElementById('g').value],mo=num('m');
+  if(mo<=0){document.getElementById('r').innerHTML='<div class="res">Poné los metros que trae el ovillo.</div>';return}
+  var mt=Math.round(p.m[t]*g/10)*10,ov=Math.ceil(mt/mo);
+  document.getElementById('r').innerHTML='<div class="res">Necesitás unos <b>'+mt+' metros</b>, o sea <b>'+ov+' ovillo'+(ov>1?'s':'')+'</b> de '+mo+' m. Te recomendamos llevar <b>'+(ov+1)+'</b> por las dudas.</div>';
+ };
+}
+
+/* ---------- Calculadora de muestra ---------- */
+function muestra(){
+ app.innerHTML='<a class="back" href="#">← Volver</a><div class="card"><h2>📏 Calculadora de muestra</h2>'+
+ '<p>Tejé un cuadrado de unos 12×12 cm, medí 10 cm en el centro y contá.</p>'+
+ '<div class="row"><div><label>Puntos en 10 cm</label><input id="pt" type="number" inputmode="decimal" placeholder="ej. 18"></div>'+
+ '<div><label>Vueltas en 10 cm</label><input id="vt" type="number" inputmode="decimal" placeholder="ej. 24"></div></div>'+
+ '<div class="row"><div><label>Ancho que querés (cm)</label><input id="an" type="number" inputmode="decimal" placeholder="ej. 50"></div>'+
+ '<div><label>Largo que querés (cm)</label><input id="la" type="number" inputmode="decimal" placeholder="ej. 60"></div></div>'+
+ '<button id="go" style="margin-top:14px;width:100%">Calcular</button><div id="r"></div>'+
+ '<p class="nota">Lavá y secá la muestra como vas a lavar la prenda antes de medir: algunas lanas cambian.</p></div>';
+ document.getElementById('go').onclick=function(){
+  var pt=num('pt'),vt=num('vt'),an=num('an'),la=num('la');
+  if(pt<=0||vt<=0||an<=0){document.getElementById('r').innerHTML='<div class="res">Completá puntos, vueltas y ancho.</div>';return}
+  var pm=Math.round(pt/10*an),h='<div class="res">Montá <b>'+pm+' puntos</b> para '+an+' cm de ancho.';
+  if(la>0)h+='<br>Tejé unas <b>'+Math.round(vt/10*la)+' vueltas</b> para '+la+' cm de largo.';
+  h+='<br><small>Tip: si tu patrón pide un múltiplo (por ejemplo, de 4 + 2), ajustá al más cercano.</small></div>';
+  document.getElementById('r').innerHTML=h;
+ };
+}
+
+/* ---------- Contador de vueltas ---------- */
+function contador(){
+ var cs=load('bt_contadores',[{n:'Vueltas',v:0}]);
+ function draw(){
+  var h='<a class="back" href="#">← Volver</a><div class="card"><h2>🔢 Contador de vueltas</h2><p>Se guarda solo en este celular. Podés llevar varios proyectos a la vez.</p>';
+  cs.forEach(function(c,i){
+   h+='<div class="cnt"><h3><span>'+c.n.replace(/</g,'&lt;')+'</span><button class="sec" data-d="'+i+'">Borrar</button></h3><div class="big">'+c.v+'</div>'+
+   '<div class="row"><button class="sec" data-m="'+i+'">−1</button><button data-p="'+i+'">+1</button></div>'+
+   '<div class="row" style="margin-top:8px"><button class="sec" data-r="'+i+'">Poner en 0</button></div></div>';
+  });
+  h+='<label>Nuevo contador</label><div class="row"><input id="nn" placeholder="ej. Manga izquierda"><button id="add" style="flex:0 0 auto">Agregar</button></div></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){cs[+b.dataset.p].v++;save('bt_contadores',cs);draw()}});
+  app.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){var c=cs[+b.dataset.m];if(c.v>0)c.v--;save('bt_contadores',cs);draw()}});
+  app.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){cs[+b.dataset.r].v=0;save('bt_contadores',cs);draw()}});
+  app.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){if(confirm('¿Borrar este contador?')){cs.splice(+b.dataset.d,1);save('bt_contadores',cs);draw()}}});
+  document.getElementById('add').onclick=function(){var n=document.getElementById('nn').value.trim()||'Contador';cs.push({n:n,v:0});save('bt_contadores',cs);draw()};
+ }
+ draw();
+}
+
+function route(){
+ var h=(location.hash||'').replace('#','');
+ ({lana:lana,muestra:muestra,contador:contador}[h]||home)();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);route();
+})();
+</script>
+</body>
+</html>
