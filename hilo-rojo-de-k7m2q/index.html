@@ -1,0 +1,137 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Der Rote Faden · Dein Porträt</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#0E0808;color:#F5EFE6;font:16px/1.65 'DM Sans',system-ui,sans-serif}main{max-width:480px;margin:0 auto;padding:24px 18px 48px}h1,h2{font-family:'Cormorant Garamond',serif;font-weight:600;line-height:1.2;margin:0 0 12px}h1{font-size:34px;text-align:center}h2{font-size:25px}.m{text-align:center;color:#C8A876;letter-spacing:.2em;font-size:12px;margin-bottom:16px}.c{background:#1A1212;border:1px solid rgba(200,168,118,.3);border-radius:18px;padding:20px;margin-top:16px}label{display:block;margin:14px 0 6px;color:#CDBFB2;font-size:14px}input,select{width:100%;background:#261919;color:#F5EFE6;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px;font:inherit}button{width:100%;margin-top:18px;background:#C8323A;color:#fff;border:0;border-radius:99px;padding:16px;font:700 16px 'DM Sans'}button.s{background:none;border:1px solid rgba(200,168,118,.5);color:#C8A876}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g div{background:#261919;border-radius:12px;padding:12px}.r{color:#C8A876;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.v{font-family:'Cormorant Garamond',serif;font-size:26px}canvas{width:100%;border-radius:14px;display:block}.n{color:#9A8778;font-size:12px;text-align:center;margin-top:24px}.h{display:none}</style></head><body><main>
+<div class="m">赤い糸 · DER ROTE FADEN</div>
+<section id="f"><h1>Dein Porträt &amp; deine Lesung</h1><p style="text-align:center;color:#CDBFB2">Gib dieselben Daten ein wie in deiner Diagnose. Die Sensei folgt deinem Faden bis ans andere Ende.</p>
+<div class="c"><label>Dein vollständiger Name</label><input id="n" autocomplete="name"><label>Dein Geburtsdatum</label><input id="d" type="date" max="2008-12-31" min="1940-01-01"><label>Du bist</label><select id="g"><option value="feminino">Frau</option><option value="masculino">Mann</option><option value="nao-binario">Ich möchte es nicht sagen</option></select><button id="go">Mein Porträt öffnen</button></div></section>
+<section id="o" class="h"><h1 id="t"></h1>
+<div class="c"><h2>Das Porträt am anderen Ende deines Fadens</h2><canvas id="cv" width="540" height="675"></canvas><button id="dl">Porträt speichern</button></div>
+<div class="c"><div class="g"><div><div class="r">Initiale</div><div class="v" id="ini"></div></div><div><div class="r">Sternzeichen</div><div class="v" id="sg"></div></div><div><div class="r">Element</div><div class="v" id="el"></div></div><div><div class="r">Schwingung</div><div class="v" id="vb"></div></div></div></div>
+<div class="c"><h2>So ist dieser Mensch innerlich</h2><p id="in"></p><h2>So ist er in der Liebe</h2><p id="li"></p></div>
+<div class="c"><h2>Dein Erkennungszeichen</h2><p id="si"></p></div>
+<div class="c"><div class="r">Deine Seelenzahl · <span id="na"></span></div><p id="nt"></p><div class="r">Dein Sternzeichen</div><p id="ms"></p></div>
+<button class="s" id="re">Neu eingeben</button></section>
+<p class="n">Symbolische Lesung zur Unterhaltung und Selbstreflexion · Künstlerische Illustration<br>© 2026 Der Rote Faden</p></main>
+<script>(function(){
+const T={
+ "Widder": {
+  "innen": "In deinem Widder-Menschen brennt ein Feuer, das nicht fragt, ob es willkommen ist. Er denkt in Sprüngen, spricht in Anfängen und ist schon unterwegs, während andere noch die Schuhe binden. Unter der Ungeduld liegt eine rührende Ehrlichkeit: was er fühlt, sieht man sofort, und was ihn kränkt, verzeiht er schneller, als er zugeben möchte. Er braucht Bewegung wie Luft und wird still, wenn man ihn festhalten will.",
+  "liebe": "Dein Widder-Mensch liebt wie er atmet: direkt, körperlich, sofort. Er erobert, statt zu warten, sagt es zuerst und meint es ernst. Seine Zärtlichkeit ist ungestüm, manchmal ungeschickt, aber nie berechnend. Er braucht eine Person, die ihm nicht nachläuft, sondern selbst brennt, die seine Wildheit nicht zähmt, sondern teilt. Nach dem ersten Sturm bleibt er, wenn du ihm zeigst, dass Nähe kein Käfig ist.",
+  "signal": "Du merkst es an der Tür: er kommt zu schnell herein, bleibt zu nah stehen und erzählt schon, bevor er sitzt. Sein Blick sucht dich mitten im Satz, prüft, ob du lachst. Und wenn du etwas sagst, das ihn trifft, wird er für einen Herzschlag ganz still, bevor er weiterspricht."
+ },
+ "Stier": {
+  "innen": "Dein Stier-Mensch ist ein ruhiger Ort in einer lauten Welt. Er nimmt sich Zeit, prüft, wiegt ab, und was er einmal für gut befunden hat, hält er. Unter der Gelassenheit liegt eine tiefe Sinnlichkeit: er erinnert sich an Gerüche, an die Wärme einer Hand, an das Essen an jenem Abend. Er ist schwer zu erschüttern, aber wenn man ihn drängt, wird er stur, und das ist kein Trotz, sondern Selbstschutz.",
+  "liebe": "Dein Stier-Mensch liebt langsam und dann vollständig. Er verspricht wenig und hält es. Seine Liebe zeigt sich in Taten: er kocht für dich, merkt sich, wie du deinen Kaffee trinkst, bleibt, wenn es unbequem wird. Er braucht Beständigkeit und Körperlichkeit, ein Zuhause, das nach dir riecht. Wenn er dich an seiner Seite haben will, dann für lange, und er sagt es selten laut, aber man spürt es.",
+  "signal": "Du erkennst ihn daran, dass er nicht drängt, aber bleibt. Er fragt nach, wie es dir wirklich geht, und hört die Antwort zu Ende. Er rückt deinen Stuhl zurecht, ohne es zu bemerken, und wenn du gehst, sagt er: komm gut heim. Dieses ruhige Bleiben, das ist sein ganzes Versprechen."
+ },
+ "Zwillinge": {
+  "innen": "In deinem Zwillinge-Menschen wohnen viele Stimmen, und alle wollen gehört werden. Er denkt laut, springt zwischen Ideen, findet alles spannend und langweilt sich schnell. Unter der Leichtigkeit liegt eine wache Sehnsucht: verstanden zu werden, ohne sich erklären zu müssen. Er kann über alles reden und über das Wichtigste scherzen. Wer ihn nur für flatterhaft hält, hat die Tiefe unter dem Geplauder noch nicht gesehen.",
+  "liebe": "Dein Zwillinge-Mensch verliebt sich zuerst im Gespräch. Er will dich denken hören, mit dir lachen, mit dir die Welt zerlegen. Seine Liebe ist neugierig, verspielt, voller Fragen. Er braucht Luft und Abwechslung, aber wenn er bleibt, dann weil du ihn interessierst wie ein Buch, das nie endet. Er sagt nicht oft: für immer, doch er kommt immer wieder, und das ist seine Art von Treue.",
+  "signal": "Du merkst es daran, dass er dir mitten in einer Menschenmenge etwas zuflüstert, das nur dich meint. Er merkt sich deinen seltsamen Lieblingssatz und zitiert ihn Wochen später. Und wenn er mit dir spricht, legt er das Handy weg, ganz, und das tut er fast nie."
+ },
+ "Krebs": {
+  "innen": "Dein Krebs-Mensch trägt sein Herz wie eine Schale mit Wasser: vorsichtig, damit nichts verschüttet. Er fühlt zuerst und denkt danach, spürt Stimmungen, bevor jemand sie ausspricht. Unter der Weichheit liegt ein erstaunlich zäher Kern: er beschützt, was ihm gehört, mit einer Kraft, die überrascht. Er braucht Rückzug, um sich zu sortieren, und kommt dann zurück, weicher als zuvor.",
+  "liebe": "Dein Krebs-Mensch liebt wie ein Zuhause: warm, verlässlich, ein bisschen überfürsorglich. Er erinnert sich an alles, an deinen ersten Satz, an deine schlechte Woche, an deine Lieblingstasse. Er will für dich sorgen und braucht zu wissen, dass du ihn brauchst. Seine Liebe ist leise und tief, sie zeigt sich in kleinen Dingen. Wenn er dir sein Innerstes zeigt, dann hat er dir längst vertraut.",
+  "signal": "Du erkennst ihn daran, dass er dich ansieht, als würde er dich schon kennen. Er fragt, ob du gegessen hast, und meint es wörtlich. Wenn du fröstelst, hat er schon etwas Warmes. Und wenn du dich verletzlich zeigst, wird er nicht unruhig, sondern bleibt einfach da."
+ },
+ "Löwe": {
+  "innen": "Dein Löwe-Mensch leuchtet, ob er will oder nicht. Er hat einen großen Stolz und ein noch größeres Herz, das er hinter Sonne versteckt. Er will gesehen werden, wirklich gesehen, nicht nur bewundert. Unter der Bühne liegt ein warmherziger Mensch, der großzügig gibt und still traurig wird, wenn man seine Anstrengung übersieht. Er braucht keinen Applaus, aber er braucht einen Menschen, der weiß, wie viel er gibt.",
+  "liebe": "Dein Löwe-Mensch liebt groß. Er macht dich zur Sonne seines Kreises, stellt dich vor, feiert dich, verteidigt dich mit Löwenmut. Er ist treu, stolz und ein wenig eifersüchtig, weil er ganz will oder gar nicht. Seine Zärtlichkeit ist feierlich: Geschenke, Gesten, ein Blick, der sagt, du gehörst zu mir. Er braucht Bewunderung, aber was ihn wirklich hält, ist Respekt.",
+  "signal": "Du merkst es daran, dass er dich in ein Gespräch zieht und sagt: das ist sie, das ist er. Er lacht zu laut über deine Witze. Und wenn jemand dich klein macht, wird er ganz ruhig, und diese Ruhe ist gefährlich. Danach sucht er deinen Blick, um zu prüfen, ob du es gesehen hast."
+ },
+ "Jungfrau": {
+  "innen": "Dein Jungfrau-Mensch bemerkt alles. Die schiefe Kante, das Zögern in deiner Stimme, den Faden am Ärmel. Er ordnet die Welt, weil sie ihm sonst zu laut ist, und unter der Kritik liegt Zuwendung: wer genau hinsieht, will meistens, dass es besser wird. Er ist bescheiden, klug und streng mit sich selbst. Wenn er dich in seine Ordnung lässt, ist das ein großes Geschenk.",
+  "liebe": "Dein Jungfrau-Mensch liebt durch Aufmerksamkeit. Er merkt sich, was du brauchst, und tut es, bevor du fragst. Seine Liebe ist praktisch, verlässlich, manchmal schüchtern. Er sagt selten große Worte, aber er ist da, pünktlich, vorbereitet, mit einem Plan für den Notfall. Er braucht Geduld und Ehrlichkeit, und wenn er sich öffnet, zeigt er dir eine Zartheit, die kaum jemand kennt.",
+  "signal": "Du erkennst ihn daran, dass er dir etwas mitbringt, das du beiläufig erwähnt hast. Er fragt nach deiner Woche und erinnert sich an das Detail, das du selbst vergessen hast. Und wenn er nervös wird, korrigiert er etwas Kleines an deinem Kragen, sanft, fast zärtlich."
+ },
+ "Waage": {
+  "innen": "Dein Waage-Mensch sucht den schönen Ausgleich. Er hört beide Seiten, fühlt beide Seiten und weiß manchmal nicht, wo er selbst steht. Unter der Freundlichkeit liegt ein feines Gespür für Stimmung, für Harmonie, für das, was fehlt. Er kann sich verlieren, um es allen recht zu machen, und braucht Menschen, die ihn fragen, was er will. Er ist ein Friedensstifter mit einem eigenen, leisen Geschmack.",
+  "liebe": "Dein Waage-Mensch liebt mit Stil und Hingabe. Er will schöne Momente, gute Gespräche, ein Wir, das sich leicht anfühlt. Er ist aufmerksam, charmant und bereit, für Harmonie nachzugeben, was manchmal zu viel ist. Er braucht eine Person, die ihm hilft, ehrlich zu sein, auch unbequem. Wenn er sich entscheidet, dann für die Liebe, und er wird sie feiern.",
+  "signal": "Du merkst es an der Art, wie er dich ansieht, während du sprichst, als wäre dein Gesicht der interessanteste Ort. Er bringt dich mit einem Lächeln in ein Gespräch ein. Und wenn es still wird, sagt er etwas, das genau die Stimmung trägt, als hätte er sie für dich komponiert."
+ },
+ "Skorpion": {
+  "innen": "Dein Skorpion-Mensch lebt in Tiefen, in die andere nicht hinabsteigen. Er spürt, was du verschweigst, und will es wissen. Unter der Verschlossenheit liegt eine heftige Sehnsucht nach Wahrheit: er hasst Oberflächen, hält aber selbst lange still. Er ist loyal bis in den Knochen und verletzt sich leise. Wer ihn nicht drängt, sondern aushält, bekommt einen Blick in einen Raum, den kaum jemand betreten darf.",
+  "liebe": "Dein Skorpion-Mensch liebt ganz oder gar nicht. Er will dich kennen, wirklich, mit allem, was du versteckst. Seine Liebe ist intensiv, treu und fordernd, sie kennt keine halben Sachen. Er prüft, ob du bleibst, und wenn du bleibst, gehört er dir. Er braucht Vertrauen und Ehrlichkeit, und er braucht Zeit, bis er glaubt, dass du es ernst meinst.",
+  "signal": "Du erkennst ihn am Blick: er schaut dich an, als würde er lesen. Er stellt eine Frage, die zu tief geht, und wartet dann, ohne zu lachen. Wenn du ehrlich antwortest, verändert sich etwas in seinem Gesicht, ganz kurz, und in diesem Moment hat er dich gewählt."
+ },
+ "Schütze": {
+  "innen": "Dein Schütze-Mensch trägt einen Horizont in sich. Er will hinaus, mehr sehen, die Dinge verstehen und dann wieder aufbrechen. Unter der Reiselust liegt ein ehrlicher, fast naiver Idealismus: er glaubt an das Gute, auch wenn es ihn enttäuscht. Er sagt, was er denkt, oft ohne Filter, und meint es nicht böse. Er braucht Freiheit und einen Menschen, der mit ihm staunen kann.",
+  "liebe": "Dein Schütze-Mensch liebt Abenteuer und Ehrlichkeit. Er will mit dir lachen, reisen, über alles reden, was größer ist als der Alltag. Er bindet sich nicht leicht, aber wenn, dann aus Überzeugung. Er braucht Luft und Vertrauen, keine Kontrolle. Seine Zärtlichkeit ist fröhlich und manchmal unbedacht, doch er ist treu, sobald er dich als seinen Menschen erkannt hat.",
+  "signal": "Du merkst es daran, dass er dich fragt: und du, was willst du wirklich? Er lacht, wenn du Unsinn redest, und wird ernst, wenn du etwas Echtes sagst. Er zeigt dir einen Ort, den er liebt, und schaut dabei nicht auf den Ort, sondern auf dich, um zu sehen, ob du ihn verstehst."
+ },
+ "Steinbock": {
+  "innen": "Dein Steinbock-Mensch baut, während andere reden. Er ist ernst, verlässlich und hat ein Ziel, das er nicht aus den Augen verliert. Unter der Disziplin liegt eine stille Sehnsucht nach Anerkennung, die er nie laut sagt. Er wirkt kühl, doch das ist Vorsicht: wer sich ihm nähert, findet eine tiefe, treue Wärme. Er braucht Sinn, Struktur und einen Menschen, der seine Mühen sieht.",
+  "liebe": "Dein Steinbock-Mensch liebt mit Verantwortung. Er verspricht wenig, aber er meint es, und er bleibt, wenn es schwer wird. Seine Liebe ist bodenständig: er sorgt vor, plant, baut ein Fundament. Er zeigt Gefühle leise, in Taten und in der Zeit, die er dir gibt. Er braucht Geduld und Ehrlichkeit, und wenn er sich bindet, dann für die lange Strecke.",
+  "signal": "Du erkennst ihn daran, dass er sich Zeit nimmt, obwohl er keine hat. Er merkt sich deine Pläne und fragt Monate später danach. Und wenn er etwas für dich tut, erwähnt er es nicht, sondern schaut nur kurz, ob es dir hilft, und wendet sich wieder seiner Arbeit zu."
+ },
+ "Wassermann": {
+  "innen": "Dein Wassermann-Mensch denkt in weiten Bögen. Er sieht die Welt als etwas, das man verändern kann, und hält sich selbst ein wenig außen vor. Unter der kühlen Freundlichkeit liegt eine tiefe Sehnsucht nach Verbindung, die er oft nicht zu benennen weiß. Er ist eigenwillig, klug, unabhängig und überraschend verletzlich. Wer ihn nicht festhalten will, sondern mit ihm denkt, kommt ihm nah.",
+  "liebe": "Dein Wassermann-Mensch liebt zuerst als Freund: mit Gesprächen, mit Verständnis, mit Respekt für deine Eigenheit. Er will keine Besitzansprüche, sondern eine Verbindung, die frei bleibt. Seine Zuneigung ist ungewöhnlich, manchmal unbeholfen, aber ehrlich. Er braucht Raum und geistige Nähe. Wenn er dich zu seinen Gedanken lässt, hat er dir mehr gegeben als jede romantische Geste.",
+  "signal": "Du merkst es daran, dass er dir etwas erzählt, das er sonst niemandem sagt, mitten in einem Gespräch über etwas ganz anderes. Er merkt sich deine Meinung, auch wenn er sie nicht teilt. Und wenn du ihn überraschst, lächelt er kurz, als hätte er dich in seine Welt aufgenommen."
+ },
+ "Fische": {
+  "innen": "Dein Fische-Mensch lebt halb in einer anderen Welt. Er spürt, was in der Luft liegt, träumt mit offenen Augen und nimmt die Stimmung anderer in sich auf. Unter der Weichheit liegt eine erstaunliche Tiefe: er versteht ohne Worte, was du nicht sagen kannst. Er braucht Rückzug, Musik, Wasser, Stille. Wer ihn nicht für verträumt hält, sondern für empfindsam, findet einen Menschen von großer Zartheit.",
+  "liebe": "Dein Fische-Mensch liebt mit Haut und Seele. Er verschmilzt fast, fühlt deine Stimmung wie seine eigene und gibt mehr, als er sollte. Seine Liebe ist romantisch, leise, voller Bilder. Er braucht einen Menschen, der ihn hält, ohne ihn zu fangen, der seine Träume nicht belächelt. Wenn er dir seine Welt zeigt, dann hat er dir sein Herz geöffnet.",
+  "signal": "Du erkennst ihn daran, dass er dich ansieht, als würdest du ihn an etwas erinnern. Er sagt etwas Leises, das genau trifft, und schaut dann weg. Wenn du traurig bist, spürt er es, bevor du es sagst, und bleibt einfach neben dir, ohne zu fragen, und das ist sein Zeichen."
+ }
+};
+  const PITA = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, I: 9, J: 1, K: 2, L: 3, M: 4, N: 5, O: 6, P: 7, Q: 8, R: 9, S: 1, T: 2, U: 3, V: 4, W: 5, X: 6, Y: 7, Z: 8 };
+  const VOG = new Set('AEIOU');
+  const EL_MAP = { Aries: 'fogo', Leao: 'fogo', Sagitario: 'fogo', Touro: 'terra', Virgem: 'terra', Capricornio: 'terra', Gemeos: 'ar', Libra: 'ar', Aquario: 'ar', Cancer: 'agua', Escorpiao: 'agua', Peixes: 'agua' };
+  const COMP_EL = { fogo: ['ar', 'fogo'], terra: ['agua', 'terra'], ar: ['fogo', 'ar'], agua: ['terra', 'agua'] };
+  const EL_SIGNO = { fogo: ['Widder', 'Löwe', 'Schütze'], terra: ['Stier', 'Jungfrau', 'Steinbock'], ar: ['Zwillinge', 'Waage', 'Wassermann'], agua: ['Krebs', 'Skorpion', 'Fische'] };
+  const SIGNO_TXT = { Aries: 'Widder', Touro: 'Stier', Gemeos: 'Zwillinge', Cancer: 'Krebs', Leao: 'Löwe', Virgem: 'Jungfrau', Libra: 'Waage', Escorpiao: 'Skorpion', Sagitario: 'Schütze', Capricornio: 'Steinbock', Aquario: 'Wassermann', Peixes: 'Fische' };
+  const EL_TXT = { fogo: '🔥 Feuer', terra: '🌿 Erde', ar: '💨 Luft', agua: '🌊 Wasser' };
+  const rd = (n) => { if (n === 11 || n === 22 || n === 33) return n; while (n > 9) n = [...'' + n].reduce((a, b) => a + Number(b), 0); return n; };
+  const sinTildes = (s) => [...String(s).normalize('NFD')].filter((c) => c.charCodeAt(0) < 768 || c.charCodeAt(0) > 879).join('');
+  const numAlma = (nome) => rd([...sinTildes(nome).toUpperCase().replace(/[^A-Z]/g, '')].filter((l) => VOG.has(l)).reduce((a, l) => a + (PITA[l] || 0), 0)) || 1;
+  const numVida = (d, m, y) => (!d || !m || !y) ? 1 : rd([...String(y) + String(m).padStart(2, '0') + String(d).padStart(2, '0')].reduce((a, b) => a + Number(b), 0)) || 1;
+  function signo(m, d) {
+    if ((m === 3 && d >= 21) || (m === 4 && d <= 19)) return 'Aries'; if ((m === 4 && d >= 20) || (m === 5 && d <= 20)) return 'Touro';
+    if ((m === 5 && d >= 21) || (m === 6 && d <= 20)) return 'Gemeos'; if ((m === 6 && d >= 21) || (m === 7 && d <= 22)) return 'Cancer';
+    if ((m === 7 && d >= 23) || (m === 8 && d <= 22)) return 'Leao'; if ((m === 8 && d >= 23) || (m === 9 && d <= 22)) return 'Virgem';
+    if ((m === 9 && d >= 23) || (m === 10 && d <= 22)) return 'Libra'; if ((m === 10 && d >= 23) || (m === 11 && d <= 21)) return 'Escorpiao';
+    if ((m === 11 && d >= 22) || (m === 12 && d <= 21)) return 'Sagitario'; if ((m === 12 && d >= 22) || (m === 1 && d <= 19)) return 'Capricornio';
+    if ((m === 1 && d >= 20) || (m === 2 && d <= 18)) return 'Aquario'; return 'Peixes';
+  }
+
+  const NUM_TXT = {
+    1: 'Seele derer, die Wege öffnet. Du liebst mit Mut und brauchst jemanden, der deine Stärke bewundert.',
+    2: 'Seele der Zweisamkeit. Du bist geboren, um zu zweit zu lieben, und fühlst mehr, als du sagst.',
+    3: 'Seele der Freude. Deine Liebe braucht Leichtigkeit, Gespräche und Lachen.',
+    4: 'Seele des Aufbaus. Du liebst mit Treue und willst jemanden, dem du wirklich vertrauen kannst.',
+    5: 'Freie Seele. Du brauchst eine Liebe, die dich nicht bindet, aber bleibt.',
+    6: 'Seele der Fürsorge. Du kümmerst dich um alle und verdienst jemanden, der sich um dich kümmert.',
+    7: 'Tiefe Seele. Du gibst dich nicht mit wenig zufrieden: Du suchst eine Verbindung, die über das Gewöhnliche hinausgeht.',
+    8: 'Starke Seele. Du hast vieles allein getragen, und dein Faden verlangt nach jemandem auf deiner Höhe.',
+    9: 'Gebende Seele. Du hast schon viel Liebe gegeben, und dein Faden bewahrt jemanden, der sie dir zurückgibt.',
+    11: 'Intuitive Seele, Meisterzahl. Du spürst die Dinge, bevor sie geschehen.',
+    22: 'Baumeister-Seele, Meisterzahl. Deine Liebe ist gemacht, um zu dauern.',
+    33: 'Seele der Liebe, Meisterzahl. Du bist gekommen, um auf eine einzigartige Weise zu lieben und geliebt zu werden.',
+  };
+
+
+const $=s=>document.getElementById(s);let R={};
+function show(){
+    const na = numAlma(R.nome || ''), nv = numVida(R.dia, R.mes, R.ano);
+    const g = signo(R.mes, R.dia), e = EL_MAP[g] || 'fogo';
+    const compEl = (COMP_EL[e] || ['ar'])[0];
+    const compSigno = (EL_SIGNO[compEl] || ['Libra'])[Math.floor(((na + nv) % 3 + 3) % 3)];
+    const agNum = rd(10 - (na > 9 ? [...'' + na].reduce((x, y) => x + Number(y), 0) : na)) || 9;
+    const INI = 'ABCDEFGHIJLMNOPRSTUV';
+    const inicial = INI[((na + nv) % INI.length + INI.length) % INI.length];
+    D = { na, nv, g, e, compEl, compSigno, agNum, inicial };
+
+const primer=R.nome.split(' ')[0];const x=T[compSigno];
+$('t').textContent=primer+', hier ist deine Lesung';$('ini').textContent=inicial;$('sg').textContent=compSigno;$('el').textContent=EL_TXT[compEl];$('vb').textContent=agNum;
+$('in').textContent=x.innen;$('li').textContent=x.liebe;$('si').textContent=x.signal;$('na').textContent=na;$('nt').textContent=NUM_TXT[na]||NUM_TXT[rd(na)]||'';$('ms').textContent=SIGNO_TXT[g]+' · '+EL_TXT[e];
+let h=0;for(const ch of R.nome.toLowerCase()+R.ano+R.mes+R.dia)h=(h*31+ch.charCodeAt(0))>>>0;
+const id=(R.gen==='masculino'?'w':'m')+(h%8+1);const im=new Image();im.onload=async()=>{try{await document.fonts.load("44px 'Mrs Saint Delafield'")}catch(_){}
+const c=$('cv').getContext('2d');c.drawImage(im,0,0,540,675);const gr=c.createLinearGradient(0,540,0,675);gr.addColorStop(0,'rgba(14,8,8,0)');gr.addColorStop(1,'rgba(14,8,8,.88)');c.fillStyle=gr;c.fillRect(0,540,540,135);
+c.fillStyle='#F5EFE6';c.textAlign='left';c.font="600 26px 'Cormorant Garamond',serif";c.fillText('Für '+primer,22,640);c.textAlign='right';c.font="44px 'Mrs Saint Delafield',cursive";c.fillText('die Sensei',518,645);c.strokeStyle='#C8323A';c.lineWidth=3;c.beginPath();c.moveTo(0,660);c.bezierCurveTo(150,635,350,690,540,658);c.stroke()};im.src='p/'+id+'.webp';
+$('f').className='h';$('o').className='';scrollTo(0,0)}
+$('go').onclick=()=>{const n=$('n').value.trim(),d=$('d').value;if(n.length<2||!d){alert('Bitte gib deinen Namen und dein Geburtsdatum ein.');return}const[y,m,dd]=d.split('-').map(Number);R={nome:n,ano:y,mes:m,dia:dd,gen:$('g').value};try{localStorage.setItem('hr_de',JSON.stringify(R))}catch(_){}show()};
+$('re').onclick=()=>{$('o').className='h';$('f').className=''};
+$('dl').onclick=()=>{const a=document.createElement('a');a.download='mein-portraet.png';a.href=$('cv').toDataURL('image/png');a.click()};
+try{const s=JSON.parse(localStorage.getItem('hr_de'));if(s){R=s;show()}}catch(_){}
+})();</script></body></html>
