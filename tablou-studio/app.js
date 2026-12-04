@@ -227,7 +227,7 @@
     var h = '<h2>Materiale și verificare</h2><p class="mut">' + esc(P.meta.objekt) + (P.meta.kunde ? ' · ' + esc(P.meta.kunde) : '') + '</p>';
     h += '<div class="box"><h3>Ocupare</h3><div class="meter"><i style="width:' + u.pct + '%"></i></div><p style="margin:6px 0 0"><b>' + u.used + '</b> din ' + nr(u.cap, 'modul', 'module') + ' ocupate (' + u.pct + ' %), <b>' + u.free + '</b> libere · ' + nr(P.items.length, 'aparat', 'aparate') + '</p></div>';
     h += '<div class="box"><h3>Încărcare pe faze</h3><p class="mut" style="margin:0 0 6px;font-size:13px">Suma curenților nominali ai circuitelor monofazate (nu este calcul de sarcină).</p>' + [['L1', '#7A4A21'], ['L2', '#1A1A1A'], ['L3', '#8E939B']].map(function (a) { return '<div class="ph"><span style="color:' + a[1] + '">' + a[0] + '</span><div class="meter" style="--c:' + a[1] + '"><i style="width:' + (pl[a[0]] / mx * 100) + '%"></i></div><span>' + pl[a[0]] + ' A</span></div>'; }).join('') + '</div>';
-    h += '<div class="box"><h3>Observații</h3>' + ch.map(function (c) { return '<div class="chk ' + (c.lvl === 'warn' ? 'warn' : c.lvl === 'ok' ? 'ok' : '') + '"><div><b>' + esc(c.t) + '</b>' + esc(c.d) + '</div></div>'; }).join('') + '<p class="mut" style="font-size:12.5px">Observațiile sunt ajutoare de plauzibilitate din datele introduse. Nu înlocuiesc dimensionarea sau verificarea făcută de un electrician autorizat.</p></div>';
+    h += '<div class="box"><h3>Observații</h3>' + ch.map(function (c) { return '<div class="chk ' + (c.lvl === 'warn' ? 'warn' : c.lvl === 'ok' ? 'ok' : '') + '"><div><b>' + esc(c.t) + '</b>' + esc(c.d) + '</div></div>'; }).join('') + '<p class="mut" style="font-size:12.5px">Observațiile sunt o verificare de coerență a datelor introduse. Nu înlocuiesc dimensionarea sau verificarea făcută de un electrician autorizat.</p></div>';
     h += '<div class="box"><h3>Listă de materiale (' + nr(bom.reduce(function (a, r) { return a + r.n; }, 0), 'piesă', 'piese') + ')</h3>' + (bom.length ? '<table><thead><tr><th>Poz.</th><th>Cant.</th><th>Denumire</th></tr></thead><tbody>' + bom.map(function (r) { return '<tr><td class="n">' + r.pos + '</td><td class="n">' + r.n + '×</td><td><b>' + esc(r.name) + '</b><small>' + esc(r.data) + (r.hs || r.bn ? '<br>' + esc((r.hs + ' ' + r.bn).trim()) : '') + '</small></td></tr>'; }).join('') + '</tbody></table>' : '<p class="mut">Încă niciun aparat.</p>') + '</div>';
     h += '<div class="row2"><button class="btn pri" id="lPdf">Exportă PDF</button><button class="btn dark" id="lWa">Trimite pe WhatsApp</button></div>';
     h += '<div class="note"><b>Atenție:</b> Tablou Studio este un ajutor de proiectare și documentare și nu înlocuiește electricianul autorizat. Lucrările la instalații, dimensionarea conform I7-2011, verificarea și recepția revin specialiștilor. Lățimile în module și datele sunt valori tipice: verifică fișa tehnică înainte de cumpărare.</div>';
@@ -423,7 +423,13 @@
     window.addEventListener('resize', function () { if (view === 'schrank') renderCanvas(); });
     var h = (location.hash || '').slice(1);
     renderAll();
-    if (['plan', 'liste', 'sim', 'wissen'].indexOf(h) >= 0) setView(h);
+    var openHash = function (x) {
+      var g = { 'ghid-diagnostic': 'protokoll', 'ghid-greseli': 'fehler', 'ghid-plan': 'plan' }[x];
+      if (g) { wTab = g; setView('wissen'); var s = $('#wSeg'), on = $('#wSeg .on'); if (s && on) s.scrollLeft = on.offsetLeft - s.offsetLeft - 12; try { history.replaceState(null, '', '#' + x); } catch (e) { } }
+      else if (['plan', 'liste', 'sim', 'wissen'].indexOf(x) >= 0) setView(x);
+    };
+    openHash(h);
+    window.addEventListener('hashchange', function () { openHash((location.hash || '').slice(1)); });
     if (!DB.seen) welcome();
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () { });
     window.__sq = { get P() { return P; }, SQ: SQ };

@@ -103,7 +103,10 @@
     var lab = it.lab || '';
     if (lab) {
       if (w >= 3) g += txt(lab.slice(0, Math.floor(w * TE / 2.0)), cxm, ly + 14, 3.1, '#333', 500);
-      else g += '<text transform="translate(' + (cxm + 1.1) + ',' + (ly + G_.ZL - 3.2) + ') rotate(-90)" font-size="3.3" font-family="' + FONT + '" fill="#333" font-weight="500">' + esc(lab.slice(0, 14)) + '</text>';
+      else {
+        var av = 22.5, vl = lab.length > 22 ? lab.slice(0, 21) + '…' : lab, fs = Math.min(3.3, av / (vl.length * 0.52));
+        g += '<text transform="translate(' + (cxm + 1.1) + ',' + (ly + G_.ZL - 3.2) + ') rotate(-90)" font-size="' + fs.toFixed(2) + '" font-family="' + FONT + '" fill="#333" font-weight="500"' + (vl.length * 0.5 * fs > av - 0.5 ? ' textLength="' + av + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(vl) + '</text>';
+      }
     }
     return g;
   }
@@ -320,7 +323,7 @@
       pages.push(wrap(s));
     }
     // observații
-    s = frame(proj, N, N, 'Observații') + T('VERIFICARE DE PLAUZIBILITATE', 14, 18, 4, { w: 700 }) + T('Observații automate din datele introduse. Nu este calcul și nu este recepție.', 14, 24, 2.6, { c: '#555' });
+    s = frame(proj, N, N, 'Observații') + T('VERIFICARE DE COERENȚĂ', 14, 18, 4, { w: 700 }) + T('Observații automate din datele introduse. Nu este calcul și nu este recepție.', 14, 24, 2.6, { c: '#555' });
     var yy = 34;
     ch.slice(0, 9).forEach(function (c) {
       var col = c.lvl === 'warn' ? '#C2410C' : c.lvl === 'ok' ? '#15803D' : '#1F4FD8';

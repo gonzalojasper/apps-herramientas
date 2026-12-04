@@ -274,7 +274,7 @@
     return { used: used, cap: cap, free: cap - used, pct: cap ? Math.round(used / cap * 100) : 0 };
   }
 
-  /* ---------- Verificare de plauzibilitate (observații, nu recepție) ---------- */
+  /* ---------- Verificare de coerență (observații, nu recepție) ---------- */
   function checks(proj) {
     var out = [], g = groups(proj), u = usage(proj);
     var add = function (lvl, t, d) { out.push({ lvl: lvl, t: t, d: d }); };
@@ -300,7 +300,7 @@
     var s = phaseLoad(proj), vals = [s.L1, s.L2, s.L3], mx2 = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
     if (mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Faze încărcate inegal', 'Suma curenților nominali: L1 ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + ' A. Repartizează echilibrat circuitele monofazate pe L1/L2/L3 (se alege la fiecare aparat).');
     if (u.cap && u.free / u.cap < 0.2) add('warn', 'Rezervă de spațiu mică', 'Module libere: ' + u.free + ' din ' + u.cap + ' (' + Math.round(u.free / u.cap * 100) + ' %). Recomandare practică: circa 20 % rezervă.');
-    if (!out.length || out.every(function (o) { return o.lvl === 'info'; })) add('ok', 'Fără lipsuri evidente', 'Verificarea este doar un ajutor de plauzibilitate. Dimensionarea, selectivitatea, rezistența la scurtcircuit și recepția rămân la electricianul autorizat.');
+    if (!out.length || out.every(function (o) { return o.lvl === 'info'; })) add('ok', 'Fără lipsuri evidente', 'Aceasta este doar o verificare de coerență. Dimensionarea, selectivitatea, rezistența la scurtcircuit și recepția rămân la electricianul autorizat.');
     return out;
   }
 
