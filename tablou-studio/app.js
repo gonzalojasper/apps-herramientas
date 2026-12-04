@@ -241,7 +241,7 @@
   function renderSim() {
     if (!S) simStart();
     var d = SIMD[simIdx];
-    var h = '<h2>Simulator</h2><p class="mut">Acționează comanda în timp real, introdu defecte și lasă circuitul să se verifice singur, înainte să îl cablezi pe șantier.</p>';
+    var h = '<h2>Bancul de probă cu contactoare</h2><p class="mut">Acționează comanda în timp real, introdu defecte și lasă circuitul să se verifice singur, înainte să îl cablezi pe șantier.</p>';
     h += '<div class="seg" id="sSeg">' + SIMD.map(function (c, i) { return '<button data-i="' + i + '" class="' + (i === simIdx ? 'on' : '') + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     h += '<p>' + esc(d.info) + '</p>';
     h += '<div class="ladder" id="sLad" style="overflow:auto;padding:6px"></div>';
@@ -285,19 +285,19 @@
   var wTab = 'protokoll';
   function chk(id) { return !!K.chk[id]; }
   function renderWissen() {
-    var C = window.SQC, h = '<h2>Ghid pentru șantier</h2><div class="seg" id="wSeg">' + [['protokoll', 'Protocol în 7 pași'], ['fehler', '23 de greșeli'], ['plan', 'Plan 90 de zile'], ['ref', 'Referințe']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
+    var C = window.SQC, h = '<h2>Ghid pentru șantier</h2><div class="seg" id="wSeg">' + [['protokoll', 'Fișa de depanare'], ['fehler', 'Lista neagră'], ['plan', 'Traseu 3 luni'], ['ref', 'Referințe']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
     if (wTab === 'protokoll') {
-      h += '<p>Protocol de buzunar pentru depanare la fața locului. Bifează ce ai făcut.</p>';
+      h += '<h3>Fișa de depanare pe teren</h3><p>Metoda în 7 pași pentru depanare la fața locului. Bifează ce ai făcut.</p>';
       C.protokoll.forEach(function (s, i) {
         h += '<div class="step"><h3><i>' + (i + 1) + '</i>' + esc(s.t) + '</h3><div class="bd"><p style="margin:0 0 6px">' + esc(s.d) + '</p>' + s.pts.map(function (p, j) { var id = 'pr' + i + '_' + j; return '<label class="todo' + (chk(id) ? ' done' : '') + '"><input type="checkbox" data-id="' + id + '"' + (chk(id) ? ' checked' : '') + '><span>' + esc(p) + '</span></label>'; }).join('') + '</div></div>';
       });
       h += '<div class="row2"><button class="btn" id="wReset" data-p="pr">Șterge bifele</button></div>';
     } else if (wTab === 'fehler') {
-      h += '<p>Cele 23 de greșeli care strică un diagnostic, fiecare cu soluția ei concretă.</p>';
+      h += '<h3>Lista neagră a depanării</h3><p>Cele 23 de greșeli care strică un diagnostic, fiecare cu soluția ei concretă.</p>';
       C.fehler.forEach(function (f, i) { h += '<details class="f"><summary><i>' + (i + 1) + '</i>' + esc(f[0]) + '</summary><div><p><b>De ce merge prost:</b> ' + esc(f[1]) + '</p><p><b>Soluția:</b> ' + esc(f[2]) + '</p></div></details>'; });
     } else if (wTab === 'plan') {
       var tot = 0, done = 0; C.plan.forEach(function (w, i) { w[1].forEach(function (t, j) { tot++; if (chk('pl' + i + '_' + j)) done++; }); });
-      h += '<p>Un traseu de 13 săptămâni, cu trei pași mici pe săptămână. <span class="prog">' + done + ' / ' + tot + ' făcuți</span></p><div class="meter"><i style="width:' + (done / tot * 100) + '%;background:var(--or)"></i></div>';
+      h += '<h3>Traseul de trei luni în meserie</h3><p>Un traseu de 13 săptămâni, cu trei pași mici pe săptămână. <span class="prog">' + done + ' / ' + tot + ' făcuți</span></p><div class="meter"><i style="width:' + (done / tot * 100) + '%;background:var(--or)"></i></div>';
       C.plan.forEach(function (w, i) {
         h += '<div class="step"><h3><i>' + (i + 1) + '</i>Săptămâna ' + (i + 1) + ': ' + esc(w[0]) + '</h3><div class="bd">' + w[1].map(function (t, j) { var id = 'pl' + i + '_' + j; return '<label class="todo' + (chk(id) ? ' done' : '') + '"><input type="checkbox" data-id="' + id + '"' + (chk(id) ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>';
       });
@@ -307,7 +307,7 @@
       h += '<div class="box"><h3>Culorile conductoarelor (I7-2011, art. 5.1.4.3)</h3>' + C.farben.map(function (f) { return '<div class="sw"><i style="background:' + (f[0] === 'PE' ? 'repeating-linear-gradient(45deg,#E9C500 0 6px,#1E9B49 6px 12px)' : f[2]) + '"></i><b style="width:30px">' + f[0] + '</b><span>' + f[1] + ' · ' + f[3] + '</span></div>'; }).join('') + '</div>';
       h += '<div class="box"><h3>Secțiuni orientative (Cu, mod de pozare B2)</h3><table><tbody>' + C.quer.map(function (q) { return '<tr><td class="n">' + q[0] + '</td><td>' + q[1] + '</td></tr>'; }).join('') + '</tbody></table><p class="mut" style="font-size:12.5px">Orientare prudentă. Curentul admisibil, gruparea, temperatura ambiantă, lungimea și căderea de tensiune le stabilește electricianul autorizat conform I7-2011 (subcap. 5.2) și SR HD 60364-5-52.</p></div>';
       h += '<div class="box"><h3>Norme pe scurt</h3><table><tbody>' + C.normen.map(function (n) { return '<tr><td class="n" style="width:42%">' + esc(n[0]) + '</td><td>' + esc(n[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-      h += '<div class="box"><h3>Biblioteca de aparate</h3><p>Biblioteca conține <b>' + nr(N, 'variantă', 'variante') + '</b> în ' + nr(Object.keys(FAM).length, 'familie', 'familii') + ' (protecție, comandă, măsură, automatizare, cleme), cu poli, curent nominal, curbă și lățime în module. Producătorul și codul le completezi tu pentru fiecare aparat; apar în lista de materiale și în PDF.</p></div>';
+      h += '<div class="box"><h3>Magazia de aparate</h3><p>Biblioteca conține <b>' + nr(N, 'variantă', 'variante') + '</b> în ' + nr(Object.keys(FAM).length, 'familie', 'familii') + ' (protecție, comandă, măsură, automatizare, cleme), cu poli, curent nominal, curbă și lățime în module. Producătorul și codul le completezi tu pentru fiecare aparat; apar în lista de materiale și în PDF.</p></div>';
     }
     h += '<p class="foot">Indicațiile tehnice sunt orientative, pentru electricieni. Obligatorii sunt normele, datele producătorului și regulile firmei tale. Nu înlocuiește electricianul autorizat.</p>';
     $('#wissen').innerHTML = h;

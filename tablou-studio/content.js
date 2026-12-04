@@ -43,7 +43,7 @@ window.SQC = {
     ['Verificări și măsurători', ['Repetă rezistența de izolație, continuitatea PE și testul diferențialului conform SR HD 60364-6.', 'Trece valorile într-un buletin propriu.', 'Trimite aparatul de măsură la etalonare, dacă e scadent.']],
     ['Exersează comenzile', ['În simulator, construiește automenținerea, cu și fără defect.', 'Rulează inversorul de sens cu și fără interblocare.', 'Desenează în schemă o comandă reală de la tine din firmă.']],
     ['Depanare după protocol', ['Aplică cei șapte pași la următoarele trei intervenții.', 'La fiecare, notează în două fraze ce a provocat defectul.', 'Completează lista de greșeli cu experiența ta.']],
-    ['Audit cu cele 23 de greșeli', ['Treci un tablou propriu prin cele 23 de greșeli.', 'Documentează constatările cu fotografie și soluție.', 'Fă din ele o listă personală de verificare.']],
+    ['Audit cu Lista neagră', ['Treci un tablou propriu prin cele 23 de greșeli.', 'Documentează constatările cu fotografie și soluție.', 'Fă din ele o listă personală de verificare.']],
     ['Comunicarea cu clientul', ['Livrează la fiecare lucrare fotografii înainte/după și PDF-ul.', 'Explică-i clientului pe înțeles ce ai construit.', 'Cere o părere scurtă sau o recomandare.']],
     ['Alege o direcție', ['Hotărăște ce domeniu vrei să dezvolți (wallbox, fotovoltaice, automatizarea clădirii, tablouri de comandă).', 'Creează în aplicație două proiecte exemplu pentru el.', 'Alege un curs sau un instructaj de producător.']],
     ['Ofertează cu încredere', ['Pregătește oferte standard pentru trei lucrări tipice.', 'Evidențiază separat manopera, materialul și documentația.', 'Folosește PDF-ul ca parte fixă a ofertei.']],
