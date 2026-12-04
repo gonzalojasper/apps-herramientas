@@ -220,6 +220,10 @@
 
   /* ---------- Ansichten ---------- */
   function renderPlan() { $('#sld').innerHTML = R.sldAll(P, 1).svg; }
+  function proUrl() {
+    var s = ''; new TextEncoder().encode(JSON.stringify(P)).forEach(function (b) { s += String.fromCharCode(b); });
+    return 'https://biblioteca-eu.gonzajas1710.workers.dev/pro/betrieb/#p=' + btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
   function renderListe() {
     var u = SQ.usage(P), bom = SQ.bom(P), ch = SQ.checks(P), pl = SQ.phaseLoad(P), mx = Math.max(1, pl.L1, pl.L2, pl.L3);
     var h = '<h2>Stückliste und Prüfung</h2><p class="mut">' + esc(P.meta.objekt) + (P.meta.kunde ? ' · ' + esc(P.meta.kunde) : '') + '</p>';
@@ -228,6 +232,7 @@
     h += '<div class="box"><h3>Prüfhinweise</h3>' + ch.map(function (c) { return '<div class="chk ' + (c.lvl === 'warn' ? 'warn' : c.lvl === 'ok' ? 'ok' : '') + '"><div><b>' + esc(c.t) + '</b>' + esc(c.d) + '</div></div>'; }).join('') + '<p class="mut" style="font-size:12.5px">Hinweise sind Plausibilitätshilfen aus den eingegebenen Daten. Sie ersetzen weder die Auslegung noch die Prüfung durch eine Elektrofachkraft.</p></div>';
     h += '<div class="box"><h3>Stückliste (' + bom.reduce(function (a, r) { return a + r.n; }, 0) + ' Teile)</h3>' + (bom.length ? '<table><thead><tr><th>Pos</th><th>Anz.</th><th>Bezeichnung</th></tr></thead><tbody>' + bom.map(function (r) { return '<tr><td class="n">' + r.pos + '</td><td class="n">' + r.n + '×</td><td><b>' + esc(r.name) + '</b><small>' + esc(r.data) + (r.hs || r.bn ? '<br>' + esc((r.hs + ' ' + r.bn).trim()) : '') + '</small></td></tr>'; }).join('') + '</tbody></table>' : '<p class="mut">Noch keine Geräte.</p>') + '</div>';
     h += '<div class="row2"><button class="btn pri" id="lPdf">PDF exportieren</button><button class="btn dark" id="lWa">Per WhatsApp teilen</button></div>';
+    h += '<div class="box"><h3>Angebot mit deinem Logo</h3><p class="mut" style="margin:0 0 8px">Das Betriebspaket macht aus dieser Stückliste ein Angebot mit deinen Preisen.</p><a class="btn dark" id="lPro" style="text-decoration:none" target="_blank" rel="noopener" href="' + proUrl() + '">Im Betriebspaket öffnen</a></div>';
     h += '<div class="note"><b>Hinweis:</b> Schaltschrank Studio ist eine Planungs- und Dokumentationshilfe und ersetzt keine Elektrofachkraft. Arbeiten an elektrischen Anlagen, Auslegung nach DIN VDE 0100, Prüfung und Abnahme gehören in Fachhände. Breiten in TE und Daten sind typische Werte: vor dem Einkauf das Datenblatt prüfen.</div>';
     $('#liste').innerHTML = h;
     $('#lPdf').onclick = function () { exportPdf(false); }; $('#lWa').onclick = function () { exportPdf(true); };
