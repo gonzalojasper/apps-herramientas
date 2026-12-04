@@ -66,6 +66,6 @@ window.SQC = {
     ['DGUV Vorschrift 3', 'Prüfung ortsfester elektrischer Anlagen im Betrieb']
   ],
   quer: [
-    ['6–13 A', '1,5 mm²'], ['16 A', '1,5–2,5 mm² (Verlegeart, Häufung und Länge prüfen)'], ['20 A', '2,5 mm²'], ['25 A', '4 mm²'], ['32 A', '6 mm²'], ['40–50 A', '10 mm²'], ['63 A', '16 mm²']
+    ['6–13 A', '1,5 mm²'], ['16 A', '2,5 mm² (1,5 mm² nur bei günstiger Verlegeart)'], ['20 A', '2,5 mm²'], ['25 A', '4 mm²'], ['32 A', '6 mm²'], ['40 A', '10 mm²'], ['50 A', '16 mm²'], ['63 A', '25 mm² (bei günstiger Verlegeart 16 mm²)']
   ]
 };
