@@ -45,7 +45,7 @@
     var cs = $('#cats');
     cs.innerHTML = SQ.CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === cat ? 'on' : '') + '">' + c.label + '</button>'; }).join('');
     var res = SQ.search(query, cat), total = SQ.allVariants().length;
-    $('#qcount').textContent = query ? res.length + ' Treffer · ' + total + ' Gerätevarianten in der Bibliothek' : (cat === 'all' ? 'Beliebte Bauteile · Suche durchsucht alle ' + total + ' Gerätevarianten' : catCount(SQ.allVariants().filter(function (v) { return v.cat === cat; }).length) + ' · Suche zum Eingrenzen');
+    $('#qcount').textContent = query ? res.length + ' Treffer · ' + total + ' Gerätevarianten im Geräte-Fundus' : (cat === 'all' ? 'Beliebte Bauteile · Suche durchsucht alle ' + total + ' Gerätevarianten' : catCount(SQ.allVariants().filter(function (v) { return v.cat === cat; }).length) + ' · Suche zum Eingrenzen');
     var cd = $('#cards');
     window.__res = res;
     cd.innerHTML = res.map(function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + v.w + ' TE · ' + Math.round(v.w * TE) + ' mm</span></div>'; }).join('') || '<div class="mut" style="grid-column:1/-1;padding:10px">Nichts gefunden. Versuche z. B. „B16“, „FI 30mA“ oder „Schütz“.</div>';
@@ -239,7 +239,7 @@
   function renderSim() {
     if (!S) simStart();
     var d = SIMD[simIdx];
-    var h = '<h2>Simulator</h2><p class="mut">Schalte die Steuerung in Echtzeit, baue Fehler ein und lass die Schaltung selbst prüfen, bevor du sie auf der Baustelle verdrahtest.</p>';
+    var h = '<h2>Schütz-Simulator</h2><p class="mut">Schalte die Steuerung in Echtzeit, baue Fehler ein und lass die Schaltung selbst prüfen, bevor du sie auf der Baustelle verdrahtest.</p>';
     h += '<div class="seg" id="sSeg">' + SIMD.map(function (c, i) { return '<button data-i="' + i + '" class="' + (i === simIdx ? 'on' : '') + '">' + esc(c.name) + '</button>'; }).join('') + '</div>';
     h += '<p>' + esc(d.info) + '</p>';
     h += '<div class="ladder" id="sLad" style="overflow:auto;padding:6px"></div>';
@@ -283,15 +283,15 @@
   var wTab = 'protokoll';
   function chk(id) { return !!K.chk[id]; }
   function renderWissen() {
-    var C = window.SQC, h = '<h2>Wissen für die Baustelle</h2><div class="seg" id="wSeg">' + [['protokoll', '7-Schritte-Protokoll'], ['fehler', '23 Fehler'], ['plan', '90-Tage-Plan'], ['ref', 'Nachschlagen']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
+    var C = window.SQC, h = '<h2>Wissen für die Baustelle</h2><div class="seg" id="wSeg">' + [['protokoll', 'Störungs-Kompass'], ['fehler', '23 Stolperfallen'], ['plan', '90-Tage-Fahrplan'], ['ref', 'Nachschlagen']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
     if (wTab === 'protokoll') {
-      h += '<p>Taschenprotokoll für die Fehlersuche vor Ort. Hake ab, was du erledigt hast.</p>';
+      h += '<p>Störungs-Kompass: in 7 Schritten zur Ursache. Hake ab, was du erledigt hast.</p>';
       C.protokoll.forEach(function (s, i) {
         h += '<div class="step"><h3><i>' + (i + 1) + '</i>' + esc(s.t) + '</h3><div class="bd"><p style="margin:0 0 6px">' + esc(s.d) + '</p>' + s.pts.map(function (p, j) { var id = 'pr' + i + '_' + j; return '<label class="todo' + (chk(id) ? ' done' : '') + '"><input type="checkbox" data-id="' + id + '"' + (chk(id) ? ' checked' : '') + '><span>' + esc(p) + '</span></label>'; }).join('') + '</div></div>';
       });
       h += '<div class="row2"><button class="btn" id="wReset" data-p="pr">Haken zurücksetzen</button></div>';
     } else if (wTab === 'fehler') {
-      h += '<p>Die 23 Fehler, die eine Diagnose ruinieren, jeweils mit konkreter Lösung.</p>';
+      h += '<p>23 Stolperfallen bei der Fehlersuche, jeweils mit konkreter Lösung.</p>';
       C.fehler.forEach(function (f, i) { h += '<details class="f"><summary><i>' + (i + 1) + '</i>' + esc(f[0]) + '</summary><div><p><b>Warum es schiefgeht:</b> ' + esc(f[1]) + '</p><p><b>Lösung:</b> ' + esc(f[2]) + '</p></div></details>'; });
     } else if (wTab === 'plan') {
       var tot = 0, done = 0; C.plan.forEach(function (w, i) { w[1].forEach(function (t, j) { tot++; if (chk('pl' + i + '_' + j)) done++; }); });
@@ -305,7 +305,7 @@
       h += '<div class="box"><h3>Adernfarben (HD 308 S2)</h3>' + C.farben.map(function (f) { return '<div class="sw"><i style="background:' + (f[0] === 'PE' ? 'repeating-linear-gradient(45deg,#E9C500 0 6px,#1E9B49 6px 12px)' : f[2]) + '"></i><b style="width:30px">' + f[0] + '</b><span>' + f[1] + ' · ' + f[3] + '</span></div>'; }).join('') + '</div>';
       h += '<div class="box"><h3>Querschnitt-Richtwerte (Cu, Verlegeart B2)</h3><table><tbody>' + C.quer.map(function (q) { return '<tr><td class="n">' + q[0] + '</td><td>' + q[1] + '</td></tr>'; }).join('') + '</tbody></table><p class="mut" style="font-size:12.5px">Konservative Orientierung. Strombelastbarkeit, Häufung, Umgebungstemperatur, Länge und Spannungsfall bestimmt die Elektrofachkraft nach NIN 5.2.</p></div>';
       h += '<div class="box"><h3>Normen im Überblick</h3><table><tbody>' + C.normen.map(function (n) { return '<tr><td class="n" style="width:42%">' + esc(n[0]) + '</td><td>' + esc(n[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-      h += '<div class="box"><h3>Geräte-Bibliothek</h3><p>Die Bibliothek enthält <b>' + N + ' Gerätevarianten</b> in ' + Object.keys(FAM).length + ' Familien (Schutz, Steuern, Messen, Automation, Klemmen), mit Pole, Nennstrom, Charakteristik und Breite in TE. Hersteller und Bestellnummer trägst du pro Gerät selbst ein; sie erscheinen in der Stückliste und im PDF.</p></div>';
+      h += '<div class="box"><h3>Geräte-Fundus</h3><p>Der Geräte-Fundus enthält <b>' + N + ' Gerätevarianten</b> in ' + Object.keys(FAM).length + ' Familien (Schutz, Steuern, Messen, Automation, Klemmen), mit Pole, Nennstrom, Charakteristik und Breite in TE. Hersteller und Bestellnummer trägst du pro Gerät selbst ein; sie erscheinen in der Stückliste und im PDF.</p></div>';
     }
     h += '<p class="foot">Technische Hinweise sind Orientierung für Elektrofachkräfte. Verbindlich sind Normen, Herstellerangaben und die Vorgaben deines Betriebs. Ersetzt keine Elektrofachkraft.</p>';
     $('#wissen').innerHTML = h;

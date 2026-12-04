@@ -43,7 +43,7 @@ window.SQC = {
     ['Prüfen und messen', ['Isolationswiderstand, Schutzleiter und FI-Prüfung nach NIN 6 wiederholen.', 'Messwerte in ein eigenes Protokoll eintragen.', 'Das Messgerät kalibrieren lassen, falls fällig.']],
     ['Steuerungstechnik üben', ['Im Simulator die Selbsthaltung bauen, fehlerfrei und mit Fehler.', 'Wendeschaltung mit und ohne Verriegelung durchspielen.', 'Eine echte Steuerung aus deinem Betrieb im Plan nachzeichnen.']],
     ['Fehlersuche nach Protokoll', ['Die sieben Schritte bei den nächsten drei Einsätzen anwenden.', 'Pro Einsatz in zwei Sätzen festhalten, was den Fehler ausgemacht hat.', 'Die Fehlerliste mit deinen Erfahrungen ergänzen.']],
-    ['Die 23 Fehler als Audit', ['Einen eigenen Verteiler anhand der 23 Fehler durchsehen.', 'Funde mit Foto und Lösung dokumentieren.', 'Eine persönliche Checkliste daraus machen.']],
+    ['Die 23 Stolperfallen als Audit', ['Einen eigenen Verteiler anhand der 23 Stolperfallen durchsehen.', 'Funde mit Foto und Lösung dokumentieren.', 'Eine persönliche Checkliste daraus machen.']],
     ['Kundenkommunikation', ['Vorher-/Nachher-Fotos und PDF zu jedem Auftrag mitliefern.', 'Dem Kunden in einfachen Worten erklären, was du gebaut hast.', 'Um eine kurze Rückmeldung oder Empfehlung bitten.']],
     ['Schwerpunkt wählen', ['Entscheiden, welches Feld du ausbauen willst (Wallbox, PV, Gebäudeautomation, Steuerungsbau).', 'Dafür zwei Beispielprojekte in der App anlegen.', 'Eine Weiterbildung oder Herstellerschulung auswählen.']],
     ['Offerten selbstbewusst stellen', ['Für drei typische Arbeiten Standardofferten vorbereiten.', 'Aufwand, Material und Dokumentation getrennt ausweisen.', 'Dein PDF als festen Bestandteil der Offerte nutzen.']],
