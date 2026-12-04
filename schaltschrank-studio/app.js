@@ -3,6 +3,7 @@
   'use strict';
   var SQ = window.SQ, R = window.SQR, FAM = SQ.FAM, TE = SQ.TE;
   var $ = function (s, r) { return (r || document).querySelector(s); };
+  var catCount = function (n) { return n > 60 ? 'Erste 60 von ' + n : n + ' Gerätevarianten'; };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = R.esc;
   var KEY = 'sqde.v1', KKEY = 'sqde.k.v1';
@@ -44,7 +45,7 @@
     var cs = $('#cats');
     cs.innerHTML = SQ.CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === cat ? 'on' : '') + '">' + c.label + '</button>'; }).join('');
     var res = SQ.search(query, cat), total = SQ.allVariants().length;
-    $('#qcount').textContent = query ? res.length + ' Treffer · ' + total + ' Gerätevarianten in der Bibliothek' : (cat === 'all' ? 'Beliebte Bauteile · Suche durchsucht alle ' + total + ' Gerätevarianten' : 'Erste 60 von ' + SQ.allVariants().filter(function (v) { return v.cat === cat; }).length + ' · Suche zum Eingrenzen');
+    $('#qcount').textContent = query ? res.length + ' Treffer · ' + total + ' Gerätevarianten in der Bibliothek' : (cat === 'all' ? 'Beliebte Bauteile · Suche durchsucht alle ' + total + ' Gerätevarianten' : catCount(SQ.allVariants().filter(function (v) { return v.cat === cat; }).length) + ' · Suche zum Eingrenzen');
     var cd = $('#cards');
     window.__res = res;
     cd.innerHTML = res.map(function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + v.w + ' TE · ' + Math.round(v.w * TE) + ' mm</span></div>'; }).join('') || '<div class="mut" style="grid-column:1/-1;padding:10px">Nichts gefunden. Versuche z. B. „B16“, „FI 30mA“ oder „Schütz“.</div>';
