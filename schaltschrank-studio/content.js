@@ -1,4 +1,4 @@
-/* Inhalte der Bonus-Bereiche (Protokoll, 23 Fehler, 90-Tage-Plan, Nachschlagen). Technische Aussagen als Orientierung; verbindlich sind Normen und Herstellerangaben. */
+/* Inhalte der Bonus-Bereiche (Störungs-Kompass, 23 Stolperfallen, 90-Tage-Fahrplan, Nachschlagen). Technische Aussagen als Orientierung; verbindlich sind Normen und Herstellerangaben. */
 window.SQC = {
   protokoll: [
     { t: 'Störung aufnehmen', d: 'Ruhig fragen, bevor du den Schrank öffnest. Je genauer das Fehlerbild, desto kürzer die Suche.', pts: ['Was fällt aus (ein Gerät, ein Kreis, alles)? Seit wann, plötzlich oder schleichend?', 'Gab es einen Auslöser: Umbau, Gewitter, Wasser, neues Gerät?', 'Löst ein Schutzgerät aus (LS, FI) oder kommt einfach keine Spannung an?', 'Schaltplan, Stückliste und letztes Prüfprotokoll holen; mit der Anlage vergleichen.'] },
@@ -20,7 +20,7 @@ window.SQC = {
     ['Lose Klemmen übersehen', 'Wackelkontakte wärmen sich auf und fallen erst unter Last auf.', 'Anzugsdrehmoment prüfen, Verfärbungen suchen, unter Last mit Wärmebild kontrollieren.'],
     ['Dem Messgerät blind vertrauen', 'Leere Batterie, defekte Prüfleitung, falscher Bereich.', 'Vor der Messung an einer bekannten Quelle gegenprüfen und Prüfleitungen kontrollieren.'],
     ['Mehrere Änderungen gleichzeitig', 'Danach weiß niemand, was geholfen hat.', 'Eine Änderung, ein Test, Ergebnis notieren, dann die nächste.'],
-    ['Betreiber nicht befragt', 'Die beste Information (seit wann, nach was) bleibt ungenutzt.', 'Die Fragen aus Schritt 1 des Protokolls immer stellen und aufschreiben.'],
+    ['Betreiber nicht befragt', 'Die beste Information (seit wann, nach was) bleibt ungenutzt.', 'Die Fragen aus Schritt 1 des Störungs-Kompasses immer stellen und aufschreiben.'],
     ['Falsche Auslösecharakteristik', 'Ein C-LS an einer langen Leitung schaltet im Fehlerfall zu spät ab.', 'Schleifenimpedanz messen und die Abschaltbedingung nachweisen; Charakteristik passend zur Last wählen.'],
     ['Drehfeld nicht geprüft', 'Motor dreht rückwärts, Pumpe fördert nicht, Lüfter kühlt schlecht.', 'Drehfeld mit Drehfeldanzeiger prüfen, bevor der Motor erstmals läuft.'],
     ['Falsche Spulenspannung am Schütz', 'Ein 24-V-Schütz an 230 V brennt durch; ein 230-V-Schütz an 24 V zieht nicht an.', 'Spulenspannung auf dem Gerät mit der Steuerspannung abgleichen.'],
@@ -41,9 +41,9 @@ window.SQC = {
     ['Stückliste und Angebot', ['Aus der Stückliste die Preise beim Großhändler abfragen.', 'Hersteller und Bestellnummern in den Geräten nachtragen.', 'Ein Angebot mit angehängtem Schrankplan schreiben.']],
     ['Beschriftung und Ordnung', ['Alle Stromkreise mit klaren Bezeichnungen versehen.', 'Die Beschriftung im echten Schrank mit der App abgleichen.', 'Einen persönlichen Beschriftungsstandard festlegen.']],
     ['Prüfen und messen', ['Isolationswiderstand, Schutzleiter und FI-Prüfung nach DIN VDE 0100-600 wiederholen.', 'Messwerte in ein eigenes Protokoll eintragen.', 'Das Messgerät kalibrieren lassen, falls fällig.']],
-    ['Steuerungstechnik üben', ['Im Simulator die Selbsthaltung bauen, fehlerfrei und mit Fehler.', 'Wendeschaltung mit und ohne Verriegelung durchspielen.', 'Eine echte Steuerung aus deinem Betrieb im Plan nachzeichnen.']],
-    ['Fehlersuche nach Protokoll', ['Die sieben Schritte bei den nächsten drei Einsätzen anwenden.', 'Pro Einsatz in zwei Sätzen festhalten, was den Fehler ausgemacht hat.', 'Die Fehlerliste mit deinen Erfahrungen ergänzen.']],
-    ['Die 23 Fehler als Audit', ['Einen eigenen Verteiler anhand der 23 Fehler durchsehen.', 'Funde mit Foto und Lösung dokumentieren.', 'Eine persönliche Checkliste daraus machen.']],
+    ['Steuerungstechnik üben', ['Im Schütz-Simulator die Selbsthaltung bauen, fehlerfrei und mit Fehler.', 'Wendeschaltung mit und ohne Verriegelung durchspielen.', 'Eine echte Steuerung aus deinem Betrieb im Plan nachzeichnen.']],
+    ['Fehlersuche mit dem Störungs-Kompass', ['Die sieben Schritte bei den nächsten drei Einsätzen anwenden.', 'Pro Einsatz in zwei Sätzen festhalten, was den Fehler ausgemacht hat.', 'Die Stolperfallen-Liste mit deinen Erfahrungen ergänzen.']],
+    ['Die 23 Stolperfallen als Audit', ['Einen eigenen Verteiler anhand der 23 Stolperfallen durchsehen.', 'Funde mit Foto und Lösung dokumentieren.', 'Eine persönliche Checkliste daraus machen.']],
     ['Kundenkommunikation', ['Vorher-/Nachher-Fotos und PDF zu jedem Auftrag mitliefern.', 'Dem Kunden in einfachen Worten erklären, was du gebaut hast.', 'Um eine kurze Rückmeldung oder Empfehlung bitten.']],
     ['Schwerpunkt wählen', ['Entscheiden, welches Feld du ausbauen willst (Wallbox, PV, Gebäudeautomation, Steuerungsbau).', 'Dafür zwei Beispielprojekte in der App anlegen.', 'Eine Weiterbildung oder Herstellerschulung auswählen.']],
     ['Angebote selbstbewusst stellen', ['Für drei typische Arbeiten Standardangebote vorbereiten.', 'Aufwand, Material und Dokumentation getrennt ausweisen.', 'Dein PDF als festen Bestandteil des Angebots nutzen.']],
