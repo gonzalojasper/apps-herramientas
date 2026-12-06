@@ -41,6 +41,28 @@
       name: function (p) { return 'Descărcător ' + p['var']; },
       short: function (p) { return p['var'].split(' · ')[0].replace('Tip ', 'T'); },
       data: function (p) { return 'Dispozitiv de protecție la supratensiuni (SPD), ' + p['var'] + ', Uc 275 V'; } },
+    lsn: { cat: 'schutz', label: 'Siguranță automată 1P+N, 1 modul', des: 'F', kind: 'breaker',
+      opts: { ch: ['B', 'C'], In: [6, 10, 13, 16, 20, 25, 32] }, def: { ch: 'C', In: 16 }, fix: { poles: '1P+N' },
+      w: function () { return 1; },
+      name: function (p) { return 'Siguranță automată ' + p.ch + p.In + ' 1P+N (1 modul)'; },
+      short: function (p) { return p.ch + p.In; },
+      data: function (p) { return 'Întrerupător automat 1P+N pe un singur modul, curbă ' + p.ch + ', ' + p.In + ' A, 4,5 kA'; } },
+    sfz: { cat: 'schutz', label: 'Separator de sarcină cu fuzibile', des: 'F', kind: 'fswitch',
+      opts: { rol: ['General', 'Plecare'], fz: ['D02', '10×38'], poles: ['1P', '1P+N', '3P', '3P+N'], In: [2, 4, 6, 10, 16, 20, 25, 32, 35, 50, 63] },
+      def: { rol: 'General', fz: 'D02', poles: '3P', In: 63 },
+      valid: function (p) { return (p.fz === 'D02' ? [16, 20, 25, 35, 50, 63] : [2, 4, 6, 10, 16, 20, 25, 32]).indexOf(p.In) >= 0; },
+      w: function (p) { return (p.fz === 'D02' ? { '1P': 2, '1P+N': 3, '3P': 5, '3P+N': 6 } : { '1P': 1, '1P+N': 2, '3P': 3, '3P+N': 4 })[p.poles]; },
+      name: function (p) { return 'Separator cu fuzibile ' + p.fz + ' ' + p.poles + ' ' + p.In + ' A' + (p.rol === 'General' ? ' (general)' : ' (plecare)'); },
+      short: function (p) { return p.In + 'A'; },
+      data: function (p) { return 'Separator de sarcină cu fuzibile ' + p.fz + ', ' + POLTXT[p.poles] + ', ' + p.In + ' A'; } },
+    pf: { cat: 'schutz', label: 'Portsiguranță (fuzibil „radio” și 10×38)', des: 'F', kind: 'fholder',
+      opts: { var: ['Radio 5×20 · 1 modul', 'Radio 5×20 · 2 module', '10×38 · 1 pol', '10×38 · 2 poli'], In: [1, 2, 4, 6, 10] },
+      def: { 'var': 'Radio 5×20 · 1 modul', In: 2 },
+      valid: function (p) { return p.In <= 6 || p['var'].indexOf('10×38') === 0; },
+      w: function (p) { return /2 module|2 poli/.test(p['var']) ? 2 : 1; },
+      name: function (p) { return 'Portsiguranță ' + p['var'] + ' ' + p.In + ' A'; },
+      short: function (p) { return p.In + 'A'; },
+      data: function (p) { return 'Portsiguranță pe șină DIN, ' + p['var'] + ', fuzibil ' + p.In + ' A, protecție circuit de comandă'; } },
     mpm: { cat: 'steuern', label: 'Disjunctor motor', des: 'Q', kind: 'mpm',
       opts: { rng: ['0,4–0,63', '0,63–1', '1–1,6', '1,6–2,5', '2,5–4', '4–6,3', '6,3–10', '9–14', '13–18', '17–23', '20–25', '24–32'] }, def: { rng: '4–6,3' },
       w: function () { return 3; },
@@ -62,6 +84,13 @@
       name: function (p) { return p['var']; },
       short: function (p) { return p['var'].replace('Releu de impuls', 'RI').replace('Releu de interfață', 'RX').replace('Automat de scară', 'AS').replace('Releu de timp multifuncțional', 'RT').replace('Programator orar digital', 'CEAS').replace('Senzor crepuscular', 'CREP'); },
       data: function (p) { return p['var'] + ' (montaj pe șină DIN)'; } },
+    mon: { cat: 'steuern', label: 'Releu de monitorizare', des: 'K', kind: 'relay',
+      opts: { var: ['Monofazat · tensiune min./max.', 'Trifazat · succesiune și lipsă fază', 'Trifazat · tensiune min./max. și asimetrie', 'Trifazat · multifuncțional'] },
+      def: { 'var': 'Trifazat · succesiune și lipsă fază' },
+      w: function (p) { return { 'Monofazat · tensiune min./max.': 1, 'Trifazat · succesiune și lipsă fază': 1, 'Trifazat · tensiune min./max. și asimetrie': 2, 'Trifazat · multifuncțional': 3 }[p['var']]; },
+      name: function (p) { return 'Releu de monitorizare ' + p['var'].toLowerCase(); },
+      short: function (p) { return /^Mono/.test(p['var']) ? 'U 1~' : 'U 3~'; },
+      data: function (p) { return 'Releu de monitorizare a rețelei, ' + p['var'] + ', montaj pe șină DIN'; } },
     psu: { cat: 'auto', label: 'Sursă 24 V DC', des: 'G', kind: 'psu',
       opts: { A: [1.3, 2.5, 5, 10] }, def: { A: 2.5 },
       w: function (p) { return { 1.3: 2, 2.5: 3, 5: 4, 10: 6 }[p.A]; },
@@ -86,6 +115,13 @@
       name: function (p) { return p['var']; },
       short: function (p) { return /de nul/.test(p['var']) ? 'N' : /de PE/.test(p['var']) ? 'PE' : /Priză/.test(p['var']) ? 'SD' : 'BD'; },
       data: function (p) { return p['var']; } },
+    clm: { cat: 'klemmen', label: 'Cleme de șir de 1 modul (faze, nul, PE)', des: 'X', kind: 'clamp',
+      opts: { var: ['Fază L1 maro', 'Fază L2 negru', 'Fază L3 gri', 'Nul albastru', 'PE verde-galben'], sec: ['16 mm²', '25 mm²', '35 mm²'] },
+      def: { 'var': 'Fază L1 maro', sec: '25 mm²' },
+      w: function () { return 1; },
+      name: function (p) { return 'Clemă de 1 modul ' + p['var'].replace('Fază', 'fază').replace('Nul', 'nul') + ' ' + p.sec; },
+      short: function (p) { return /Nul/.test(p['var']) ? 'N' : /PE/.test(p['var']) ? 'PE' : p['var'].split(' ')[1]; },
+      data: function (p) { return 'Clemă de șir pe un modul, ' + p['var'] + ', până la ' + p.sec; } },
     lamp: { cat: 'klemmen', label: 'Lămpi / butoane', des: 'H', kind: 'lamp',
       opts: { var: ['Lampă de semnalizare', 'Buton'], color: ['verde', 'roșu', 'galben', 'alb', 'albastru'] }, def: { 'var': 'Lampă de semnalizare', color: 'verde' },
       w: function () { return 1; },
@@ -113,10 +149,11 @@
     ['hs', { poles: '3P', In: 63 }], ['hs', { poles: '4P', In: 63 }], ['spd', { 'var': 'Tip 2 · 3P+N' }],
     ['fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }], ['fi', { poles: '2P', In: 25, mA: 30, rt: 'A' }],
     ['ls', { poles: '1P', ch: 'B', In: 10 }], ['ls', { poles: '1P', ch: 'B', In: 16 }], ['ls', { poles: '3P', ch: 'B', In: 16 }],
-    ['ls', { poles: '3P', ch: 'C', In: 20 }], ['ls', { poles: '1P+N', ch: 'C', In: 16 }], ['rcbo', { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' }],
+    ['ls', { poles: '3P', ch: 'C', In: 20 }], ['lsn', { ch: 'C', In: 16 }], ['sfz', { rol: 'General', fz: 'D02', poles: '3P', In: 63 }], ['rcbo', { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' }],
     ['sch', { 'var': 'Contactor de forță 3P', In: 18, coil: '230 V AC' }], ['mpm', { rng: '4–6,3' }], ['rel', { 'var': 'Releu de impuls 1ND' }],
     ['meter', { 'var': 'Contor energie trifazat 63 A' }], ['psu', { A: 2.5 }], ['plc', { 'var': 'Releu programabil 8I/4O' }],
-    ['term', { 'var': 'Bară de nul 12 poziții' }], ['term', { 'var': 'Bară de PE 12 poziții' }], ['lamp', { 'var': 'Lampă de semnalizare', color: 'verde' }], ['blank', { TE: 1 }]
+    ['term', { 'var': 'Bară de nul 12 poziții' }], ['term', { 'var': 'Bară de PE 12 poziții' }], ['lamp', { 'var': 'Lampă de semnalizare', color: 'verde' }], ['blank', { TE: 1 }],
+    ['pf', { 'var': 'Radio 5×20 · 1 modul', In: 2 }], ['mon', { 'var': 'Trifazat · succesiune și lipsă fază' }], ['clm', { 'var': 'Fază L1 maro' }]
   ];
 
   function spec(type, p) {
@@ -164,7 +201,10 @@
   /* conductoarele unui aparat (pentru culori) */
   function conductors(it) {
     var t = it.t, p = it.p, ph = it.ph || 'L1';
-    var pl = p.poles || '';
+    var pl = p.poles || (FAM[t].fix && FAM[t].fix.poles) || '';
+    if (t === 'clm') return /L1/.test(p['var']) ? ['L1'] : /L2/.test(p['var']) ? ['L2'] : /L3/.test(p['var']) ? ['L3'] : /Nul/.test(p['var']) ? ['N'] : ['PE'];
+    if (t === 'mon') return /^Mono/.test(p['var']) ? [ph, 'N'] : ['L1', 'L2', 'L3'];
+    if (t === 'pf') return /2 module|2 poli/.test(p['var']) ? [ph, 'N'] : [ph];
     if (t === 'mpm' || t === 'sch' && p['var'] === 'Contactor de forță 3P') return ['L1', 'L2', 'L3'];
     if (t === 'sch') return p['var'] === 'Contactor modular 4ND' ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
     if (t === 'spd') return /3P\+N/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
@@ -178,8 +218,10 @@
     return ['L1', 'L2', 'L3', 'N'];
   }
   function currentOf(it) { return it.p.In || 0; }
-  function isCircuit(it) { return it.t === 'ls' || it.t === 'rcbo' || it.t === 'mpm' || it.t === 'psu'; }
-  function isSinglePh(it) { var c = conductors(it); return c.length >= 1 && c.length <= 2 && c[0] !== 'N' && c[0] !== 'PE' && it.t !== 'mpm'; }
+  function isMcb(it) { return it.t === 'ls' || it.t === 'lsn'; }
+  function isCircuit(it) { return isMcb(it) || it.t === 'rcbo' || it.t === 'mpm' || it.t === 'psu' || it.t === 'pf' || (it.t === 'sfz' && it.p.rol === 'Plecare'); }
+  function polesOf(it) { return it.p.poles || (FAM[it.t].fix && FAM[it.t].fix.poles) || ''; }
+  function isSinglePh(it) { var c = conductors(it); return c.length >= 1 && c.length <= 2 && c[0] !== 'N' && c[0] !== 'PE' && it.t !== 'mpm' && it.t !== 'clm'; }
 
   /* ---------- Model ---------- */
   var uid = 0;
@@ -203,8 +245,7 @@
   function phaseLoad(proj) {
     var s = { L1: 0, L2: 0, L3: 0 };
     proj.items.forEach(function (it) {
-      if (!isCircuit(it) && it.t !== 'fi') return;
-      if (it.t === 'fi') return;
+      if (!isCircuit(it) || it.t === 'pf' || (it.t === 'sfz' && proj.items.some(function (o) { return o.up === it.id; }))) return;
       var c = conductors(it);
       if (it.t === 'mpm') { return; }
       var I = currentOf(it);
@@ -219,7 +260,7 @@
     return best;
   }
   function addItem(proj, type, p, r, x) {
-    var it = { id: newId(), t: type, p: Object.assign({}, FAM[type].def, p), ph: 'L1', lab: '', bn: '', hs: '', r: r, x: x };
+    var it = { id: newId(), t: type, p: Object.assign({}, FAM[type].def, p), ph: 'L1', lab: '', bn: '', hs: '', up: '', r: r, x: x };
     it.ph = autoPhase(proj);
     proj.items.push(it);
     return it;
@@ -234,27 +275,55 @@
     });
     return map;
   }
-  /* grupe (diferențial -> aparate din aval) în ordinea citirii */
+  /* ce poate alimenta un circuit: diferențialele și separatoarele cu fuzibile de plecare */
+  function feeders(proj, it) {
+    return sorted(proj).filter(function (o) { return o.id !== it.id && (o.t === 'fi' || (o.t === 'sfz' && o.p.rol === 'Plecare' && it.t !== 'sfz')); });
+  }
+  /* grupe în ordinea citirii; it.up schimbă alimentarea: '' = după poziție, 'bus' = direct din bară, id = aparatul ales */
   function groups(proj) {
-    var S = sorted(proj), chain = [], gs = [], cur = null, other = [];
+    var S = sorted(proj), chain = [], gs = [], cur = null, other = [], byHead = {}, moved = [], used = {};
+    var up = function (it) {
+      if (!it.up) return '';
+      if (it.up === 'bus') return 'bus';
+      return feeders(proj, it).some(function (o) { return o.id === it.up; }) ? it.up : '';
+    };
+    S.forEach(function (it) { if (isCircuit(it)) { var u = up(it); if (u && u !== 'bus') used[u] = 1; } });
+    var fis = {}, posFi = null; // diferențialul din amonte al fiecărui separator de plecare
+    S.forEach(function (it) {
+      if (it.t === 'fi') { fis[it.id] = it; posFi = it; } else if (it.t === 'rcbo' && !up(it)) posFi = null;
+      else if (it.t === 'sfz' && it.p.rol === 'Plecare') fis[it.id] = it.up || posFi;
+    });
+    var upFi = function (it) { var v = fis[it.id]; return !v || v === 'bus' ? null : (typeof v === 'string' ? (fis[v] && fis[v].t === 'fi' ? fis[v] : null) : v); };
     S.forEach(function (it) {
       if (it.t === 'blank') return;
-      if (it.t === 'hs' || it.t === 'spd' || (it.t === 'meter' && /energie/.test(it.p['var']))) { chain.push(it); return; }
-      if (it.t === 'fi') { cur = { fi: it, circuits: [] }; gs.push(cur); return; }
+      if (it.t === 'hs' || it.t === 'spd' || (it.t === 'sfz' && it.p.rol === 'General') || (it.t === 'meter' && /energie/.test(it.p['var']))) { chain.push(it); return; }
+      if (it.t === 'fi') { cur = { fi: it, circuits: [] }; byHead[it.id] = cur; gs.push(cur); return; }
+      if (it.t === 'sfz' && used[it.id]) { byHead[it.id] = { fi: null, head: it, upfi: upFi(it), circuits: [] }; gs.push(byHead[it.id]); return; }
       if (isCircuit(it)) {
+        if (up(it)) { moved.push(it); return; }
         if (it.t === 'rcbo') { gs.push({ fi: null, own: it, circuits: [it] }); cur = null; return; }
         if (!cur) { cur = { fi: null, circuits: [] }; gs.push(cur); }
         cur.circuits.push(it); return;
       }
       other.push(it);
     });
+    var bus = null;
+    moved.forEach(function (it) {
+      var u = up(it);
+      if (u !== 'bus') { byHead[u].circuits.push(it); return; }
+      if (it.t === 'rcbo') { gs.push({ fi: null, own: it, circuits: [it] }); return; }
+      if (!bus) { bus = { fi: null, circuits: [] }; gs.push(bus); }
+      bus.circuits.push(it);
+    });
     return { chain: chain, groups: gs, other: other };
   }
-  var QUER = { 6: '1,5', 10: '1,5', 13: '1,5', 16: '2,5', 20: '2,5', 25: '4', 32: '6', 40: '10', 50: '10', 63: '16' };
+  var QUER = { 2: '1,5', 4: '1,5', 35: '10', 6: '1,5', 10: '1,5', 13: '1,5', 16: '2,5', 20: '2,5', 25: '4', 32: '6', 40: '10', 50: '10', 63: '16' };
   function cable(it) {
     var c = conductors(it), n = c.length + 1;
     if (it.t === 'psu') return 'H05VV-F 3×1,5';
+    if (it.t === 'pf') return 'comandă 1,5';
     var q = QUER[it.p.In] || '–';
+    if (it.t === 'mpm') { var mx = parseFloat(it.p.rng.split('–')[1].replace(',', '.')); q = mx <= 14 ? '1,5' : mx <= 23 ? '2,5' : mx <= 25 ? '4' : '6'; }
     return 'CYY-F ' + (n < 3 ? 3 : n) + '×' + q;
   }
 
@@ -279,24 +348,26 @@
     var out = [], g = groups(proj), u = usage(proj);
     var add = function (lvl, t, d) { out.push({ lvl: lvl, t: t, d: d }); };
     if (!proj.items.length) { add('info', 'Încă gol', 'Trage aparate pe șine și observațiile apar aici.'); return out; }
-    var hs = proj.items.filter(function (i) { return i.t === 'hs'; });
+    var hs = proj.items.filter(function (i) { return i.t === 'hs' || (i.t === 'sfz' && i.p.rol === 'General'); });
     if (!hs.length) add('warn', 'Lipsește separatorul general', 'Fiecare tablou are nevoie de un aparat pentru separare (separator general). SR HD 60364-5-537.');
     if (!proj.items.some(function (i) { return i.t === 'spd'; })) add('info', 'Verifică protecția la supratensiuni', 'Nu există SPD. Necesitatea unui descărcător se stabilește conform I7-2011 (subcap. 4.4) și evaluării riscului.');
+    if (proj.items.some(function (i) { return i.t === 'spd'; }) && !proj.items.some(function (i) { return i.t === 'sfz'; })) add('info', 'Siguranța de rezervă a SPD', 'Verifică în fișa tehnică a descărcătorului dacă este necesară o siguranță de rezervă (back-up) și ce valoare maximă admite.');
     g.groups.forEach(function (gr, idx) {
       var no = 'Grupa ' + (idx + 1);
-      if (!gr.fi && !gr.own) {
-        var short = gr.circuits.filter(function (c) { return c.t === 'ls' && c.p.In <= 32; });
+      if (!gr.fi && !gr.own && !gr.upfi) {
+        var short = gr.circuits.filter(function (c) { return isMcb(c) && c.p.In <= 32; });
         if (short.length) add('warn', 'Fără protecție diferențială', 'Siguranțe automate de cel mult 32 A fără diferențial în amonte: ' + short.length + '. Circuitele de prize până la 32 A cer un diferențial de cel mult 30 mA (I7-2011, art. 4.1.5.2.1).');
       }
+      if (gr.upfi) { var mu = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0); if (mu > gr.upfi.p.In) add('warn', 'Diferențial prea mic (' + no + ')', 'O siguranță din aval (' + mu + ' A) este mai mare decât diferențialul (' + gr.upfi.p.In + ' A).'); }
       if (gr.fi) {
         var mx = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0);
         if (mx > gr.fi.p.In) add('warn', 'Diferențial prea mic (' + no + ')', 'O siguranță din aval (' + mx + ' A) este mai mare decât diferențialul (' + gr.fi.p.In + ' A). Curentul nominal al diferențialului trebuie corelat cu protecția la supracurent.');
         if (gr.circuits.length > 6) add('info', 'Multe circuite pe un diferențial (' + no + ')', 'Circuite în spatele unui singur diferențial: ' + gr.circuits.length + '. La declanșare cade toată grupa; mai multe diferențiale ajută continuitatea.');
-        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return c.t === 'ls' && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(c.p.poles); })) add('info', 'Diferențial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Ca protecție suplimentară la prize se folosește 30 mA. Un curent mai mare are sens doar ca protecție la incendiu sau selectivă în amonte.');
+        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return isMcb(c) && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(polesOf(c)); })) add('info', 'Diferențial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Ca protecție suplimentară la prize se folosește 30 mA. Un curent mai mare are sens doar ca protecție la incendiu sau selectivă în amonte.');
       }
     });
     var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;
-    if (hsI) proj.items.forEach(function (it) { if (it.t === 'ls' && it.p.In > hsI) add('warn', 'Siguranță mai mare decât separatorul', it.p.ch + it.p.In + ' depășește separatorul general de ' + hsI + ' A.'); });
+    if (hsI) proj.items.forEach(function (it) { if (isMcb(it) && it.p.In > hsI) add('warn', 'Siguranță mai mare decât separatorul', it.p.ch + it.p.In + ' depășește separatorul general de ' + hsI + ' A.'); });
     var s = phaseLoad(proj), vals = [s.L1, s.L2, s.L3], mx2 = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
     if (mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Faze încărcate inegal', 'Suma curenților nominali: L1 ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + ' A. Repartizează echilibrat circuitele monofazate pe L1/L2/L3 (se alege la fiecare aparat).');
     if (u.cap && u.free / u.cap < 0.2) add('warn', 'Rezervă de spațiu mică', 'Module libere: ' + u.free + ' din ' + u.cap + ' (' + Math.round(u.free / u.cap * 100) + ' %). Recomandare practică: circa 20 % rezervă.');
@@ -335,7 +406,7 @@
   }
 
   G.SQ = { TE: TE, FAM: FAM, CATS: CATS, POLTXT: POLTXT, spec: spec, search: search, allVariants: allVariants,
-    conductors: conductors, isCircuit: isCircuit, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
+    conductors: conductors, isCircuit: isCircuit, isMcb: isMcb, polesOf: polesOf, feeders: feeders, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
     addItem: addItem, designators: designators, groups: groups, cable: cable, bom: bom, usage: usage, checks: checks, phaseLoad: phaseLoad,
     autoPhase: autoPhase, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };
 })(window);

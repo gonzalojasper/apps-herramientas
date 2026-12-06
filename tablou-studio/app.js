@@ -25,7 +25,7 @@
   var P = DB.projects[DB.cur];
 
   /* ---------- Stare ---------- */
-  var hist = [], redo = [], sel = null, zoom = 0, cat = 'all', query = '', lastRail = 0, view = 'schrank', fitW = 0;
+  var hist = [], redo = [], sel = null, zoom = 0, cat = 'all', query = '', fam = '', filt = {}, lastRail = 0, view = 'schrank', fitW = 0;
   function snap() { return JSON.stringify(P); }
   function setP(obj) { P = obj; DB.projects[P.id] = P; DB.cur = P.id; }
   function commit(fn) { hist.push(snap()); if (hist.length > 80) hist.shift(); redo = []; fn(); P.updated = Date.now(); save(); renderAll(); }
@@ -43,14 +43,36 @@
   }
 
   /* ---------- Biblioteca (panoul de jos) ---------- */
+  var cardHtml = function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + v.w + ' mod. · ' + Math.round(v.w * TE) + ' mm</span></div>'; };
+  var FLT = { poles: 'Poli', ch: 'Curbă', In: 'Curent (A)', mA: 'mA', rt: 'Tip', 'var': 'Variantă', coil: 'Bobină', rng: 'Reglaj (A)', A: 'Ieșire (A)', color: 'Culoare', TE: 'Module', rol: 'Rol', fz: 'Fuzibil', sec: 'Secțiune' };
   function renderTray() {
-    var cs = $('#cats');
-    cs.innerHTML = SQ.CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === cat ? 'on' : '') + '">' + c.label + '</button>'; }).join('');
-    var res = SQ.search(query, cat), total = SQ.allVariants().length;
-    $('#qcount').textContent = query ? nr(res.length, 'rezultat', 'rezultate') + ' · ' + nr(total, 'variantă', 'variante') + ' în bibliotecă' : (cat === 'all' ? 'Aparate populare · caută în toate cele ' + nr(total, 'variantă', 'variante') : catCount(SQ.allVariants().filter(function (v) { return v.cat === cat; }).length) + ' · caută pentru a restrânge');
-    var cd = $('#cards');
-    window.__res = res;
-    cd.innerHTML = res.map(function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + v.w + ' mod. · ' + Math.round(v.w * TE) + ' mm</span></div>'; }).join('') || '<div class="mut" style="grid-column:1/-1;padding:10px">Niciun rezultat. Încearcă „B16”, „diferențial 30mA” sau „contactor”.</div>';
+    var cs = $('#cats'), all = SQ.allVariants(), total = all.length;
+    cs.innerHTML = '<button data-c="menu" class="menu' + (cat === 'menu' && !query ? ' on' : '') + '">☰ Meniu</button>' + SQ.CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === cat ? 'on' : '') + '">' + c.label + '</button>'; }).join('');
+    var cd = $('#cards'), isMenu = cat === 'menu' && !query;
+    $('#tray').classList.toggle('big', isMenu);
+    if (isMenu && !fam) {
+      window.__res = [];
+      $('#qcount').textContent = 'Alege familia de aparate · ' + nr(total, 'variantă', 'variante') + ' în ' + nr(Object.keys(FAM).length, 'familie', 'familii');
+      cd.innerHTML = SQ.CATS.slice(1).map(function (c) {
+        return '<div class="mhead">' + c.label + '</div>' + Object.keys(FAM).filter(function (k) { return FAM[k].cat === c.id; }).map(function (k) { return '<button class="famb" data-fam="' + k + '"><b>' + esc(FAM[k].label) + '</b><small>' + nr(all.filter(function (v) { return v.type === k; }).length, 'variantă', 'variante') + '</small></button>'; }).join('');
+      }).join('');
+      return;
+    }
+    if (isMenu) {
+      var list = all.filter(function (v) { return v.type === fam; });
+      var res = list.filter(function (v) { return Object.keys(filt).every(function (k) { return String(v.p[k]) === filt[k]; }); });
+      window.__res = res;
+      $('#qcount').textContent = nr(res.length, 'variantă', 'variante') + ' · ' + FAM[fam].label;
+      var bar = '<div class="fbar"><button class="back" data-fam="">‹ Toate familiile</button>' + Object.keys(FAM[fam].opts).filter(function (k) { return FAM[fam].opts[k].length > 1; }).map(function (k) {
+        return '<div class="frow"><span>' + (FLT[k] || k) + '</span>' + FAM[fam].opts[k].map(function (o) { return '<button data-fk="' + k + '" data-fv="' + esc(o) + '" class="' + (filt[k] === String(o) ? 'on' : '') + '">' + esc(SQ.nz(o)) + '</button>'; }).join('') + '</div>';
+      }).join('') + '</div>';
+      cd.innerHTML = bar + (res.map(cardHtml).join('') || '<div class="mut" style="grid-column:1/-1;padding:10px">Combinația nu există. Atinge din nou un filtru ca să îl scoți.</div>');
+      return;
+    }
+    var found = SQ.search(query, cat === 'menu' ? 'all' : cat);
+    $('#qcount').textContent = query ? nr(found.length, 'rezultat', 'rezultate') + ' · ' + nr(total, 'variantă', 'variante') + ' în bibliotecă' : (cat === 'all' ? 'Aparate populare · toate cele ' + nr(total, 'variantă', 'variante') + ' sunt în ☰ Meniu' : catCount(all.filter(function (v) { return v.cat === cat; }).length) + ' · vezi tot în ☰ Meniu');
+    window.__res = found;
+    cd.innerHTML = found.map(cardHtml).join('') || '<div class="mut" style="grid-column:1/-1;padding:10px">Niciun rezultat. Încearcă „B16”, „diferențial 30mA” sau „contactor”.</div>';
   }
 
   /* ---------- Desen tablou ---------- */
@@ -65,7 +87,7 @@
   function fitZoom() { var cv = $('#canvas'), D = R.dims(P); zoom = Math.max(0.5, Math.min(3, (cv.clientWidth - 28) / D.W)); renderCanvas(); }
 
   /* ---------- Inspector ---------- */
-  var LBL = { poles: 'Poli', ch: 'Curbă', In: 'Curent nominal In (A)', mA: 'Curent de declanșare (mA)', rt: 'Tip diferențial', 'var': 'Variantă', coil: 'Tensiune bobină', rng: 'Domeniu de reglaj (A)', A: 'Curent de ieșire (A)', color: 'Culoare', TE: 'Lățime (module)' };
+  var LBL = { poles: 'Poli', ch: 'Curbă', In: 'Curent nominal In (A)', mA: 'Curent de declanșare (mA)', rt: 'Tip diferențial', 'var': 'Variantă', coil: 'Tensiune bobină', rng: 'Domeniu de reglaj (A)', A: 'Curent de ieșire (A)', color: 'Culoare', TE: 'Lățime (module)', rol: 'Rol în tablou', fz: 'Tip fuzibil', sec: 'Secțiune maximă' };
   function renderInsp() {
     var el = $('#insp'), it = sel && byId(sel);
     document.body.classList.toggle('sel', !!it);
@@ -78,10 +100,14 @@
     h += '<div class="grp">Etichetă</div><input class="fld" id="iLab" maxlength="40" placeholder="ex. Plită, Prize bucătărie" value="' + esc(it.lab) + '">';
     Object.keys(f.opts).forEach(function (k) {
       var vals = f.opts[k];
-      if (it.t === 'sch' && k === 'In') vals = vals.filter(function (v) { return f.valid(Object.assign({}, it.p, { In: v })); });
+      if (f.valid && k === 'In') vals = vals.filter(function (v) { return f.valid(Object.assign({}, it.p, { In: v })); });
       h += '<div class="grp">' + (LBL[k] || k) + '</div><div class="opts" data-k="' + k + '">' + vals.map(function (v) { return '<button data-v="' + esc(v) + '" class="' + (String(it.p[k]) === String(v) ? 'on' : '') + '">' + esc(SQ.nz(v)) + '</button>'; }).join('') + '</div>';
     });
     if (SQ.isSinglePh(it)) h += '<div class="grp">Fază (culoare conductor)</div><div class="opts" data-k="ph">' + ['L1', 'L2', 'L3'].map(function (v, i) { return '<button class="ph' + (i + 1) + (it.ph === v ? ' on' : '') + '" data-v="' + v + '">' + v + ' ' + ['maro', 'negru', 'gri'][i] + '</button>'; }).join('') + '</div>';
+    if (SQ.isCircuit(it)) {
+      var D2 = SQ.designators(P), opts = [['', 'Automat (după poziție)'], ['bus', 'Direct din bară']].concat(SQ.feeders(P, it).map(function (o) { return [o.id, D2[o.id] + ' ' + (o.lab || SQ.spec(o.t, o.p).name)]; }));
+      h += '<div class="grp">Alimentat din (schema monofilară)</div><select class="fld" id="iUp">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((it.up || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+    }
     h += '<div class="grp">Producător / cod (pentru listă și PDF)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="fld" id="iHs" maxlength="24" placeholder="Producător" value="' + esc(it.hs) + '"><input class="fld" id="iBn" maxlength="28" placeholder="Cod produs" value="' + esc(it.bn) + '"></div>';
     el.innerHTML = h;
   }
@@ -98,6 +124,7 @@
         if (k === 'ph') { commit(function () { it.ph = v; }); return; }
         var np = Object.assign({}, it.p); np[k] = cur;
         if (it.t === 'sch' && !FAM.sch.valid(np)) np.In = (np['var'] === 'Contactor de forță 3P' ? 18 : 25);
+        else if (FAM[it.t].valid && !FAM[it.t].valid(np)) np.In = FAM[it.t].opts.In.filter(function (x) { return FAM[it.t].valid(Object.assign({}, np, { In: x })); }).sort(function (a, b) { return Math.abs(a - it.p.In) - Math.abs(b - it.p.In) || a - b; })[0];
         var w = FAM[it.t].w(np);
         if (!SQ.fits(P, it.r, it.x, w, it.id)) { toast('Nu e loc pentru ' + nr(w, 'modul', 'module') + ' aici.'); return; }
         commit(function () { it.p = np; }); return;
@@ -105,12 +132,13 @@
       var id = b.id;
       if (id === 'iClose' || id === 'iOk') { sel = null; renderAll(); }
       else if (id === 'iDel') { commit(function () { P.items = P.items.filter(function (o) { return o.id !== it.id; }); sel = null; }); }
-      else if (id === 'iDup') { var w2 = SQ.itemW(it), pos = SQ.fits(P, it.r, it.x + w2, w2) ? { r: it.r, x: it.x + w2 } : SQ.firstFree(P, w2, it.r); if (!pos) { toast('Nu mai e loc liber.'); return; } commit(function () { var n = SQ.addItem(P, it.t, it.p, pos.r, pos.x); n.ph = it.ph; n.lab = it.lab; n.hs = it.hs; n.bn = it.bn; sel = n.id; }); }
+      else if (id === 'iDup') { var w2 = SQ.itemW(it), pos = SQ.fits(P, it.r, it.x + w2, w2) ? { r: it.r, x: it.x + w2 } : SQ.firstFree(P, w2, it.r); if (!pos) { toast('Nu mai e loc liber.'); return; } commit(function () { var n = SQ.addItem(P, it.t, it.p, pos.r, pos.x); n.ph = it.ph; n.lab = it.lab; n.hs = it.hs; n.bn = it.bn; n.up = it.up; sel = n.id; }); }
       else if (id === 'iL') moveItem(it, it.r, it.x - 1);
       else if (id === 'iRr') moveItem(it, it.r, it.x + 1);
       else if (id === 'iU') moveItem(it, it.r - 1, it.x);
       else if (id === 'iD') moveItem(it, it.r + 1, it.x);
     });
+    el.addEventListener('change', function (e) { var it = sel && byId(sel); if (it && e.target.id === 'iUp') commit(function () { it.up = e.target.value; }); });
     el.addEventListener('input', function (e) {
       var it = sel && byId(sel); if (!it) return;
       if (e.target.id === 'iLab') it.lab = e.target.value; else if (e.target.id === 'iHs') it.hs = e.target.value; else if (e.target.id === 'iBn') it.bn = e.target.value; else return;
@@ -398,7 +426,12 @@
 
   function init() {
     renderTray(); inspEvents(); dragEvents();
-    $('#cats').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; renderTray(); };
+    $('#cats').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; cat = b.dataset.c; fam = ''; filt = {}; if (cat === 'menu') { query = ''; $('#q').value = ''; $('#tray').classList.remove('min'); } renderTray(); $('#cards').scrollTop = 0; };
+    $('#cards').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.fam !== undefined) { fam = b.dataset.fam; filt = {}; renderTray(); $('#cards').scrollTop = 0; }
+      else if (b.dataset.fk) { var k = b.dataset.fk; if (filt[k] === b.dataset.fv) delete filt[k]; else filt[k] = b.dataset.fv; var y = $('#cards').scrollTop; renderTray(); $('#cards').scrollTop = y; }
+    });
     var qt; $('#q').oninput = function (e) { clearTimeout(qt); qt = setTimeout(function () { query = e.target.value; renderTray(); }, 120); };
     $('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.v); };
     $('#zIn').onclick = function () { zoom = Math.min(3, zoom * 1.2); renderCanvas(); };

@@ -30,9 +30,9 @@
       var c = cond[i];
       if (c === 'PE') continue;
       g += '<line x1="' + cx(i) + '" y1="' + (y + 2) + '" x2="' + cx(i) + '" y2="' + (mid + 6) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
-      if (SQ.isCircuit(it) || it.t === 'lamp' || it.t === 'rel' || it.t === 'sch' || it.t === 'mpm') g += '<line x1="' + cx(i) + '" y1="' + (bot - 6) + '" x2="' + cx(i) + '" y2="' + (bot + G_.ZB - 1) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
+      if (SQ.isCircuit(it) || it.t === 'sfz' || it.t === 'clm' || it.t === 'mon' || it.t === 'lamp' || it.t === 'rel' || it.t === 'sch' || it.t === 'mpm') g += '<line x1="' + cx(i) + '" y1="' + (bot - 6) + '" x2="' + cx(i) + '" y2="' + (bot + G_.ZB - 1) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
     }
-    var fillMap = { breaker: '#F1F3F5', rcd: '#EEF2F7', rcbo: '#EEF2F7', switch: '#EDE6D6', spd: '#DDE5EA', mpm: '#2C323A', contactor: '#3A4048', relay: '#D9DDE2', psu: '#2E343C', plc: '#46506A', meter: '#F4F4F2', term: '#CDD2D8', lamp: '#F1F3F5', blank: '#D3D8DD' };
+    var fillMap = { breaker: '#F1F3F5', rcd: '#EEF2F7', rcbo: '#EEF2F7', switch: '#EDE6D6', spd: '#DDE5EA', mpm: '#2C323A', contactor: '#3A4048', relay: '#D9DDE2', psu: '#2E343C', plc: '#46506A', meter: '#F4F4F2', term: '#CDD2D8', lamp: '#F1F3F5', blank: '#D3D8DD', fswitch: '#E9EAEC', fholder: '#F1F3F5', clamp: '#CDD2D8' };
     var dark = /mpm|contactor|psu|plc/.test(kind);
     var ink = dark ? '#F4F6F8' : '#1B2028';
     g += '<rect class="mb" x="' + (x + 0.45) + '" y="' + mid + '" width="' + W + '" height="' + G_.MH + '" rx="2.4" fill="' + fillMap[kind] + '" stroke="#8A939E" stroke-width="0.7"/>';
@@ -40,7 +40,7 @@
     var txt = function (s, tx, ty, fs, fill, wt, anc) { return '<text x="' + tx + '" y="' + ty + '" font-size="' + fs + '" font-family="' + FONT + '" font-weight="' + (wt || 700) + '" fill="' + (fill || ink) + '" text-anchor="' + (anc || 'middle') + '">' + esc(s) + '</text>'; };
     var cxm = bx + bw / 2;
     // șuruburi
-    var screws = (kind === 'term' || kind === 'blank' || kind === 'lamp') ? 0 : 1;
+    var screws = (kind === 'term' || kind === 'blank' || kind === 'lamp' || kind === 'clamp') ? 0 : 1;
     if (screws) for (i = 0; i < n; i++) {
       g += '<circle cx="' + cx(i) + '" cy="' + (mid + 8) + '" r="3.1" fill="#C3C9D0" stroke="#7B848F" stroke-width="0.5"/><line x1="' + (cx(i) - 1.8) + '" y1="' + (mid + 8) + '" x2="' + (cx(i) + 1.8) + '" y2="' + (mid + 8) + '" stroke="#6D7681" stroke-width="0.7"/>';
       if (kind !== 'psu' && kind !== 'plc') g += '<circle cx="' + cx(i) + '" cy="' + (bot - 8) + '" r="3.1" fill="#C3C9D0" stroke="#7B848F" stroke-width="0.5"/><line x1="' + (cx(i) - 1.8) + '" y1="' + (bot - 8) + '" x2="' + (cx(i) + 1.8) + '" y2="' + (bot - 8) + '" stroke="#6D7681" stroke-width="0.7"/>';
@@ -60,6 +60,16 @@
       if (kind === 'rcd' || kind === 'rcbo') g += txt('Tip ' + p.rt, cxm, mid + 80, 3.2, '#4B5563', 600);
       else if (kind === 'breaker') g += txt(p.poles, cxm, mid + 78, 3.2, '#6B7480', 600);
       else g += txt(p.poles, cxm, mid + 74, 3.4, '#4B3A10', 700);
+    } else if (kind === 'fswitch' || kind === 'fholder') {
+      var fsw = kind === 'fswitch', np = Math.max(1, n), cw = (bw - 4) / np;
+      g += txt(sp.short, cxm, mid + 26, w === 1 ? 5 : 6, '#1B2028');
+      for (i = 0; i < np; i++) g += '<rect x="' + (bx + 2 + i * cw + 1) + '" y="' + (mid + 34) + '" width="' + (cw - 2) + '" height="32" rx="1.4" fill="' + (fsw ? '#3A4048' : '#2C323A') + '"/><rect x="' + (bx + 2 + i * cw + cw / 2 - 2) + '" y="' + (mid + 39) + '" width="4" height="22" rx="2" fill="#F4F6F8"/>';
+      g += txt(fsw ? p.fz : (/Radio/.test(p['var']) ? '5×20' : '10×38'), cxm, mid + 76, 3.4, '#4B5563', 600);
+    } else if (kind === 'clamp') {
+      var cc = WC[cond[0]];
+      g += '<rect x="' + (bx + 2.5) + '" y="' + (mid + 6) + '" width="' + (bw - 5) + '" height="78" rx="2" fill="' + cc + '" stroke="#4B5563" stroke-width=".5"/>';
+      [18, 72].forEach(function (dy) { g += '<circle cx="' + cxm + '" cy="' + (mid + dy) + '" r="4.2" fill="#C3C9D0" stroke="#6D7681" stroke-width=".6"/>'; });
+      g += '<rect x="' + (bx + 3.5) + '" y="' + (mid + 38) + '" width="' + (bw - 7) + '" height="14" rx="1.5" fill="#fff"/>' + txt(sp.short, cxm, mid + 48, 5.4, '#1B2028', 800);
     } else if (kind === 'spd') {
       g += txt('SPD', cxm, mid + 26, 5.4, '#16324A');
       for (i = 0; i < Math.max(1, Math.round(w / 1)); i++) { var ww = bw / Math.max(1, w); g += '<rect x="' + (bx + i * ww + 3) + '" y="' + (mid + 36) + '" width="' + (ww - 6) + '" height="12" rx="1.2" fill="#22A055"/>'; }
@@ -141,6 +151,7 @@
     var s = '<g stroke="#111" stroke-width="1.4" fill="none">';
     s += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + 14) + '"/><line x1="' + x + '" y1="' + (y + 40) + '" x2="' + x + '" y2="' + (y + 56) + '"/>';
     s += '<line x1="' + x + '" y1="' + (y + 40) + '" x2="' + (x - 9) + '" y2="' + (y + 16) + '"/>';
+    if (kind === 'fswitch') s += '<line x1="' + (x - 7) + '" y1="' + (y + 25) + '" x2="' + (x - 1) + '" y2="' + (y + 31) + '"/><rect x="' + (x - 3.2) + '" y="' + (y + 1) + '" width="6.4" height="13" fill="none"/>';
     if (kind === 'switch') s += '<line x1="' + (x - 7) + '" y1="' + (y + 25) + '" x2="' + (x - 1) + '" y2="' + (y + 31) + '"/>';
     if (kind === 'breaker' || kind === 'rcd' || kind === 'rcbo' || kind === 'mpm') s += '<path d="M' + (x - 3) + ' ' + (y + 5) + ' L' + (x + 3) + ' ' + (y + 11) + ' M' + (x + 3) + ' ' + (y + 5) + ' L' + (x - 3) + ' ' + (y + 11) + '"/>';
     if (kind === 'rcd' || kind === 'rcbo') s += '<rect x="' + (x - 15) + '" y="' + (y - 3) + '" width="30" height="62" rx="3" stroke-dasharray="3 2" stroke-width=".9"/>';
@@ -191,7 +202,7 @@
           s += t((des[it.id] || '') + ' ' + SQ.spec(it.t, it.p).name, x0 + 18, yy + 25, 8.5);
           yy += 44;
         } else {
-          s += symbol('switch', x0, yy, it.p.poles);
+          s += symbol(k === 'fswitch' ? 'fswitch' : 'switch', x0, yy, it.p.poles);
           s += t((des[it.id] || '') + ' ' + SQ.spec(it.t, it.p).name, x0 + 18, yy + 28, 9, { w: 700 });
           s += t(it.lab || '', x0 + 18, yy + 40, 8, { c: '#444' });
           yy += 56;
@@ -224,6 +235,12 @@
         s += t((des[gr.fi.id] || '') + ' RCD ' + gr.fi.p.In + 'A/' + gr.fi.p.mA + 'mA/' + gr.fi.p.rt + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yBus + 36, 8.5, { w: 700 });
         if (gr.fi.lab) s += t(gr.fi.lab, sg.cx + 20, yBus + 47, 8, { c: '#444' });
         yEnd = yBus + 12 + 56;
+      } else if (gr.head) {
+        s += symbol('fswitch', sg.cx, yBus + 12, gr.head.p.poles);
+        s += t((des[gr.head.id] || '') + ' ' + gr.head.p.fz + ' ' + gr.head.p.In + 'A' + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yBus + 36, 8.5, { w: 700 });
+        var prot = gr.upfi ? 'din ' + (des[gr.upfi.id] || '') + ' RCD ' + gr.upfi.p.mA + 'mA' : (gr.circuits.some(function (c) { return c.t !== 'rcbo'; }) ? 'fără RCD' : '');
+        s += t([prot, gr.head.lab].filter(Boolean).join(' · '), sg.cx + 20, yBus + 47, 8, { c: prot === 'fără RCD' ? '#B91C1C' : '#444' });
+        yEnd = yBus + 12 + 56;
       } else if (!gr.own) {
         s += t('fără RCD', sg.cx + 8, yBus + 30, 8.5, { c: '#B91C1C', w: 700 });
         yEnd = yBus + 12 + 30;
@@ -239,12 +256,12 @@
           s += '<rect x="' + (cx - 12) + '" y="' + (yLoc + 10) + '" width="24" height="26" fill="#fff" stroke="#111" stroke-width="1.4"/><line x1="' + (cx - 12) + '" y1="' + (yLoc + 36) + '" x2="' + (cx + 12) + '" y2="' + (yLoc + 10) + '" stroke="#111"/>' + t('AC', cx - 6, yLoc + 21, 7) + t('DC', cx + 6, yLoc + 32, 7);
           s += '<line x1="' + cx + '" y1="' + (yLoc + 36) + '" x2="' + cx + '" y2="' + (yLoc + 66) + '" stroke="#111" stroke-width="1.4"/>';
         } else {
-          s += symbol(kind === 'rcbo' ? 'rcbo' : kind === 'mpm' ? 'mpm' : 'breaker', cx, yLoc + 10, c.p.poles || '3P');
+          s += symbol(kind === 'rcbo' ? 'rcbo' : kind === 'mpm' ? 'mpm' : (kind === 'fswitch' || kind === 'fholder') ? 'fswitch' : 'breaker', cx, yLoc + 10, SQ.polesOf(c) || (c.t === 'pf' ? '1P' : '3P'));
         }
         var yt = yLoc + 82;
         s += t(des[c.id] || '', cx, yt, 9, { a: 'middle', w: 700 });
-        s += t(c.t === 'mpm' ? c.p.rng + ' A' : c.t === 'psu' ? SQ.nz(c.p.A) + ' A' : (c.t === 'rcbo' ? c.p.ch + c.p.In + ' / ' + c.p.mA + 'mA' : c.p.ch + c.p.In), cx, yt + 10, 8.5, { a: 'middle', w: 700 });
-        s += t(c.t === 'ls' || c.t === 'rcbo' ? c.p.poles : c.t === 'mpm' ? '3P' : '', cx, yt + 20, 7.5, { a: 'middle', c: '#555' });
+        s += t(c.t === 'mpm' ? c.p.rng + ' A' : c.t === 'psu' ? SQ.nz(c.p.A) + ' A' : c.t === 'pf' || c.t === 'sfz' ? 'fuzibil ' + c.p.In + ' A' : (c.t === 'rcbo' ? c.p.ch + c.p.In + ' / ' + c.p.mA + 'mA' : c.p.ch + c.p.In), cx, yt + 10, 8.5, { a: 'middle', w: 700 });
+        s += t(c.t === 'mpm' ? '3P' : SQ.polesOf(c), cx, yt + 20, 7.5, { a: 'middle', c: '#555' });
         s += t(SQ.cable(c), cx, yt + 31, 7, { a: 'middle', c: '#333' });
         var ph = SQ.conductors(c).filter(function (x) { return /^L\d$/.test(x); });
         s += t(ph.length === 3 ? 'L1 L2 L3' : ph[0] || '', cx, yt + 41, 7.5, { a: 'middle', c: ph.length === 1 ? (ph[0] === 'L3' ? '#5F6670' : WC[ph[0]]) : '#555', w: 700 });
