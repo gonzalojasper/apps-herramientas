@@ -8,7 +8,7 @@
   var esc = R.esc;
   var KEY = 'tsro.v1', KKEY = 'tsro.k.v1';
   /* numerale românești: 1 modul, 5 module, 20 de module */
-  var nr = function (n, one, few) { var m = n % 100; return n === 1 ? '1 ' + one : n + (n === 0 || (m >= 1 && m <= 19) ? ' ' : ' de ') + few; };
+  var nr = function (n, one, few) { if (n % 1) return String(n).replace('.', ',') + ' ' + few; var m = n % 100; return n === 1 ? '1 ' + one : n + (n === 0 || (m >= 1 && m <= 19) ? ' ' : ' de ') + few; };
 
   /* ---------- Stocare ---------- */
   var DB = { cur: null, projects: {}, seen: false };
@@ -39,12 +39,12 @@
   function renderHead() {
     var u = SQ.usage(P);
     $('#projTitle').textContent = P.meta.objekt || 'Proiect';
-    $('#projSub').textContent = (P.meta.kunde ? P.meta.kunde + ' · ' : '') + u.used + '/' + u.cap + ' module ocupate';
+    $('#projSub').textContent = (P.meta.kunde ? P.meta.kunde + ' · ' : '') + SQ.nz(u.used) + '/' + u.cap + ' module ocupate';
   }
 
   /* ---------- Biblioteca (panoul de jos) ---------- */
-  var cardHtml = function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + v.w + ' mod. · ' + Math.round(v.w * TE) + ' mm</span></div>'; };
-  var FLT = { poles: 'Poli', ch: 'Curbă', In: 'Curent (A)', mA: 'mA', rt: 'Tip', 'var': 'Variantă', coil: 'Bobină', rng: 'Reglaj (A)', A: 'Ieșire (A)', color: 'Culoare', TE: 'Module', rol: 'Rol', fz: 'Fuzibil', sec: 'Secțiune' };
+  var cardHtml = function (v, i) { return '<div class="card" role="button" tabindex="0" data-i="' + i + '"><b>' + esc(v.name) + '</b><small>' + esc(v.data.split(', ').slice(-2).join(', ')) + '</small><span class="te">' + SQ.nz(v.w) + ' mod. · ' + Math.round(v.w * TE) + ' mm</span></div>'; };
+  var FLT = { poles: 'Poli', ch: 'Curbă', In: 'Curent (A)', mA: 'mA', rt: 'Tip', 'var': 'Variantă', coil: 'Bobină', rng: 'Reglaj (A)', A: 'Ieșire (A)', color: 'Culoare', TE: 'Module', kA: 'kA', rol: 'Rol', fz: 'Fuzibil', sec: 'Secțiune' };
   function renderTray() {
     var cs = $('#cats'), all = SQ.allVariants(), total = all.length;
     cs.innerHTML = '<button data-c="menu" class="menu' + (cat === 'menu' && !query ? ' on' : '') + '">☰ Meniu</button>' + SQ.CATS.map(function (c) { return '<button data-c="' + c.id + '" class="' + (c.id === cat ? 'on' : '') + '">' + c.label + '</button>'; }).join('');
@@ -87,7 +87,7 @@
   function fitZoom() { var cv = $('#canvas'), D = R.dims(P); zoom = Math.max(0.5, Math.min(3, (cv.clientWidth - 28) / D.W)); renderCanvas(); }
 
   /* ---------- Inspector ---------- */
-  var LBL = { poles: 'Poli', ch: 'Curbă', In: 'Curent nominal In (A)', mA: 'Curent de declanșare (mA)', rt: 'Tip diferențial', 'var': 'Variantă', coil: 'Tensiune bobină', rng: 'Domeniu de reglaj (A)', A: 'Curent de ieșire (A)', color: 'Culoare', TE: 'Lățime (module)', rol: 'Rol în tablou', fz: 'Tip fuzibil', sec: 'Secțiune maximă' };
+  var LBL = { poles: 'Poli', ch: 'Curbă', In: 'Curent nominal In (A)', mA: 'Curent de declanșare (mA)', rt: 'Tip diferențial', 'var': 'Variantă', coil: 'Tensiune bobină', rng: 'Domeniu de reglaj (A)', A: 'Curent de ieșire (A)', color: 'Culoare', TE: 'Lățime (module)', kA: 'Capacitate de rupere (kA)', rol: 'Rol în tablou', fz: 'Tip fuzibil', sec: 'Secțiune maximă' };
   function renderInsp() {
     var el = $('#insp'), it = sel && byId(sel);
     document.body.classList.toggle('sel', !!it);
@@ -96,12 +96,12 @@
     var f = FAM[it.t], sp = SQ.spec(it.t, it.p), des = SQ.designators(P)[it.id] || '';
     var I = function (d) { return '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
     var h = '<div class="row" style="margin-top:0"><div style="flex:1;min-width:0"><div class="dt">' + esc(des) + ' · ' + nr(sp.w, 'modul', 'module') + ' · rândul ' + (it.r + 1) + '</div><h3>' + esc(sp.name) + '</h3></div><button class="btn sm dark" id="iOk">Gata</button></div>';
-    h += '<div class="tools"><button class="ib" id="iL" aria-label="Un modul la stânga">' + I('M15 5l-7 7 7 7') + '</button><button class="ib" id="iRr" aria-label="Un modul la dreapta">' + I('M9 5l7 7-7 7') + '</button><button class="ib" id="iU" aria-label="Un rând mai sus">' + I('M5 15l7-7 7 7') + '</button><button class="ib" id="iD" aria-label="Un rând mai jos">' + I('M5 9l7 7 7-7') + '</button><span class="sp"></span><button class="ib" id="iDup" aria-label="Duplică">' + I('M8 8h11v11H8zM5 15V5h10') + '</button><button class="ib bad" id="iDel" aria-label="Șterge">' + I('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') + '</button></div>';
+    h += '<div class="tools"><button class="ib" id="iL" aria-label="Mută la stânga">' + I('M15 5l-7 7 7 7') + '</button><button class="ib" id="iRr" aria-label="Mută la dreapta">' + I('M9 5l7 7-7 7') + '</button><button class="ib" id="iU" aria-label="Un rând mai sus">' + I('M5 15l7-7 7 7') + '</button><button class="ib" id="iD" aria-label="Un rând mai jos">' + I('M5 9l7 7 7-7') + '</button><span class="sp"></span><button class="ib" id="iDup" aria-label="Duplică">' + I('M8 8h11v11H8zM5 15V5h10') + '</button><button class="ib bad" id="iDel" aria-label="Șterge">' + I('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') + '</button></div>';
     h += '<div class="grp">Etichetă</div><input class="fld" id="iLab" maxlength="40" placeholder="ex. Plită, Prize bucătărie" value="' + esc(it.lab) + '">';
     Object.keys(f.opts).forEach(function (k) {
       var vals = f.opts[k];
       if (f.valid && k === 'In') vals = vals.filter(function (v) { return f.valid(Object.assign({}, it.p, { In: v })); });
-      h += '<div class="grp">' + (LBL[k] || k) + '</div><div class="opts" data-k="' + k + '">' + vals.map(function (v) { return '<button data-v="' + esc(v) + '" class="' + (String(it.p[k]) === String(v) ? 'on' : '') + '">' + esc(SQ.nz(v)) + '</button>'; }).join('') + '</div>';
+      h += '<div class="grp">' + (LBL[k] || k) + '</div><div class="opts" data-k="' + k + '">' + vals.map(function (v) { return '<button data-v="' + esc(v) + '" class="' + (String(it.p[k] || f.def[k]) === String(v) ? 'on' : '') + '">' + esc(SQ.nz(v)) + '</button>'; }).join('') + '</div>';
     });
     if (SQ.isSinglePh(it)) h += '<div class="grp">Fază (culoare conductor)</div><div class="opts" data-k="ph">' + ['L1', 'L2', 'L3'].map(function (v, i) { return '<button class="ph' + (i + 1) + (it.ph === v ? ' on' : '') + '" data-v="' + v + '">' + v + ' ' + ['maro', 'negru', 'gri'][i] + '</button>'; }).join('') + '</div>';
     if (SQ.isCircuit(it)) {
@@ -111,6 +111,7 @@
     h += '<div class="grp">Producător / cod (pentru listă și PDF)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="fld" id="iHs" maxlength="24" placeholder="Producător" value="' + esc(it.hs) + '"><input class="fld" id="iBn" maxlength="28" placeholder="Cod produs" value="' + esc(it.bn) + '"></div>';
     el.innerHTML = h;
   }
+  function stepOf(it, dir) { var st = SQ.itemW(it) % 1 || it.x % 1 ? 0.5 : 1; return st === 1 && !SQ.fits(P, it.r, it.x + dir, SQ.itemW(it), it.id) ? 0.5 : st; }
   function moveItem(it, r, x) { if (SQ.fits(P, r, x, SQ.itemW(it), it.id)) { commit(function () { it.r = r; it.x = x; }); lastRail = r; return true; } toast('Nu e loc acolo.'); return false; }
   function inspEvents() {
     var el = $('#insp');
@@ -133,8 +134,8 @@
       if (id === 'iClose' || id === 'iOk') { sel = null; renderAll(); }
       else if (id === 'iDel') { commit(function () { P.items = P.items.filter(function (o) { return o.id !== it.id; }); sel = null; }); }
       else if (id === 'iDup') { var w2 = SQ.itemW(it), pos = SQ.fits(P, it.r, it.x + w2, w2) ? { r: it.r, x: it.x + w2 } : SQ.firstFree(P, w2, it.r); if (!pos) { toast('Nu mai e loc liber.'); return; } commit(function () { var n = SQ.addItem(P, it.t, it.p, pos.r, pos.x); n.ph = it.ph; n.lab = it.lab; n.hs = it.hs; n.bn = it.bn; n.up = it.up; sel = n.id; }); }
-      else if (id === 'iL') moveItem(it, it.r, it.x - 1);
-      else if (id === 'iRr') moveItem(it, it.r, it.x + 1);
+      else if (id === 'iL') moveItem(it, it.r, it.x - stepOf(it, -1));
+      else if (id === 'iRr') moveItem(it, it.r, it.x + stepOf(it, 1));
       else if (id === 'iU') moveItem(it, it.r - 1, it.x);
       else if (id === 'iD') moveItem(it, it.r + 1, it.x);
     });
@@ -174,7 +175,7 @@
   function target(pt, w, ign) {
     var D = R.dims(P), G = R.G;
     var r = Math.max(0, Math.min(P.rails - 1, Math.floor((pt.y - G.PAD) / G.ZONE)));
-    var x = Math.round((pt.x - D.L0) / TE - w / 2); x = Math.max(0, Math.min(P.te - w, x));
+    var x = Math.round(((pt.x - D.L0) / TE - w / 2) * 2) / 2; x = Math.max(0, Math.min(P.te - w, x));
     return { r: r, x: x, ok: pt.inside && SQ.fits(P, r, x, w, ign) };
   }
   function indicator(t, w) {
@@ -253,7 +254,7 @@
   function renderListe() {
     var u = SQ.usage(P), bom = SQ.bom(P), ch = SQ.checks(P), pl = SQ.phaseLoad(P), mx = Math.max(1, pl.L1, pl.L2, pl.L3);
     var h = '<h2>Materiale și verificare</h2><p class="mut">' + esc(P.meta.objekt) + (P.meta.kunde ? ' · ' + esc(P.meta.kunde) : '') + '</p>';
-    h += '<div class="box"><h3>Ocupare</h3><div class="meter"><i style="width:' + u.pct + '%"></i></div><p style="margin:6px 0 0"><b>' + u.used + '</b> din ' + nr(u.cap, 'modul', 'module') + ' ocupate (' + u.pct + ' %), <b>' + u.free + '</b> libere · ' + nr(P.items.length, 'aparat', 'aparate') + '</p></div>';
+    h += '<div class="box"><h3>Ocupare</h3><div class="meter"><i style="width:' + u.pct + '%"></i></div><p style="margin:6px 0 0"><b>' + SQ.nz(u.used) + '</b> din ' + nr(u.cap, 'modul', 'module') + ' ocupate (' + u.pct + ' %), <b>' + SQ.nz(u.free) + '</b> libere · ' + nr(P.items.length, 'aparat', 'aparate') + '</p></div>';
     h += '<div class="box"><h3>Încărcare pe faze</h3><p class="mut" style="margin:0 0 6px;font-size:13px">Suma curenților nominali ai circuitelor monofazate (nu este calcul de sarcină).</p>' + [['L1', '#7A4A21'], ['L2', '#1A1A1A'], ['L3', '#8E939B']].map(function (a) { return '<div class="ph"><span style="color:' + a[1] + '">' + a[0] + '</span><div class="meter" style="--c:' + a[1] + '"><i style="width:' + (pl[a[0]] / mx * 100) + '%"></i></div><span>' + pl[a[0]] + ' A</span></div>'; }).join('') + '</div>';
     h += '<div class="box"><h3>Observații</h3>' + ch.map(function (c) { return '<div class="chk ' + (c.lvl === 'warn' ? 'warn' : c.lvl === 'ok' ? 'ok' : '') + '"><div><b>' + esc(c.t) + '</b>' + esc(c.d) + '</div></div>'; }).join('') + '<p class="mut" style="font-size:12.5px">Observațiile sunt o verificare de coerență a datelor introduse. Nu înlocuiesc dimensionarea sau verificarea făcută de un electrician autorizat.</p></div>';
     h += '<div class="box"><h3>Listă de materiale (' + nr(bom.reduce(function (a, r) { return a + r.n; }, 0), 'piesă', 'piese') + ')</h3>' + (bom.length ? '<table><thead><tr><th>Poz.</th><th>Cant.</th><th>Denumire</th></tr></thead><tbody>' + bom.map(function (r) { return '<tr><td class="n">' + r.pos + '</td><td class="n">' + r.n + '×</td><td><b>' + esc(r.name) + '</b><small>' + esc(r.data) + (r.hs || r.bn ? '<br>' + esc((r.hs + ' ' + r.bn).trim()) : '') + '</small></td></tr>'; }).join('') + '</tbody></table>' : '<p class="mut">Încă niciun aparat.</p>') + '</div>';
@@ -449,7 +450,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); e.shiftKey ? redoFn() : undo(); return; }
       var it = sel && byId(sel); if (!it || view !== 'schrank') return;
       if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); commit(function () { P.items = P.items.filter(function (o) { return o.id !== it.id; }); sel = null; }); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); moveItem(it, it.r, it.x - 1); } else if (e.key === 'ArrowRight') { e.preventDefault(); moveItem(it, it.r, it.x + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); moveItem(it, it.r, it.x - stepOf(it, -1)); } else if (e.key === 'ArrowRight') { e.preventDefault(); moveItem(it, it.r, it.x + stepOf(it, 1)); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); moveItem(it, it.r - 1, it.x); } else if (e.key === 'ArrowDown') { e.preventDefault(); moveItem(it, it.r + 1, it.x); }
       else if (e.key === 'Escape') { sel = null; renderAll(); }
     });

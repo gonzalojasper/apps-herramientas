@@ -46,6 +46,7 @@
       if (kind !== 'psu' && kind !== 'plc') g += '<circle cx="' + cx(i) + '" cy="' + (bot - 8) + '" r="3.1" fill="#C3C9D0" stroke="#7B848F" stroke-width="0.5"/><line x1="' + (cx(i) - 1.8) + '" y1="' + (bot - 8) + '" x2="' + (cx(i) + 1.8) + '" y2="' + (bot - 8) + '" stroke="#6D7681" stroke-width="0.7"/>';
     }
     var hx = bx + 3, hw = bw - 6;
+    if (it.t === 'lsn') g += txt('1', cx(0), mid + 15, 3.2, '#6B7480') + txt('N', cx(1), mid + 15, 3.2, '#2A6FDB');
     if (kind === 'breaker' || kind === 'rcd' || kind === 'rcbo' || kind === 'switch') {
       var topc = kind === 'switch' ? '#E8A100' : kind === 'breaker' ? '#D9DEE4' : '#CFE0F5';
       g += '<rect x="' + bx + '" y="' + (mid + 16) + '" width="' + bw + '" height="17" fill="' + topc + '"/>';
@@ -60,6 +61,10 @@
       if (kind === 'rcd' || kind === 'rcbo') g += txt('Tip ' + p.rt, cxm, mid + 80, 3.2, '#4B5563', 600);
       else if (kind === 'breaker') g += txt(p.poles, cxm, mid + 78, 3.2, '#6B7480', 600);
       else g += txt(p.poles, cxm, mid + 74, 3.4, '#4B3A10', 700);
+    } else if (kind === 'fholder' && w < 1) {
+      g += '<rect x="' + (bx + 0.3) + '" y="' + (mid + 1) + '" width="' + (bw - 0.6) + '" height="88" rx="1" fill="#9AA0A8"/><rect x="' + (bx + 1.2) + '" y="' + (mid + 20) + '" width="' + (bw - 2.4) + '" height="48" rx="1" fill="#1E9B49"/>';
+      [10, 80].forEach(function (dy) { g += '<circle cx="' + cxm + '" cy="' + (mid + dy) + '" r="2.4" fill="#E4E8EC" stroke="#555D68" stroke-width=".4"/>'; });
+      g += '<text transform="translate(' + (cxm + 1.4) + ',' + (mid + 54) + ') rotate(-90)" font-size="4" font-family="' + FONT + '" font-weight="700" fill="#fff">' + esc(p.In + 'A') + '</text>';
     } else if (kind === 'fswitch' || kind === 'fholder') {
       var fsw = kind === 'fswitch', np = Math.max(1, n), cw = (bw - 4) / np;
       g += txt(sp.short, cxm, mid + 26, w === 1 ? 5 : 6, '#1B2028');
@@ -67,9 +72,9 @@
       g += txt(fsw ? p.fz : (/Radio/.test(p['var']) ? '5×20' : '10×38'), cxm, mid + 76, 3.4, '#4B5563', 600);
     } else if (kind === 'clamp') {
       var cc = WC[cond[0]];
-      g += '<rect x="' + (bx + 2.5) + '" y="' + (mid + 6) + '" width="' + (bw - 5) + '" height="78" rx="2" fill="' + cc + '" stroke="#4B5563" stroke-width=".5"/>';
-      [18, 72].forEach(function (dy) { g += '<circle cx="' + cxm + '" cy="' + (mid + dy) + '" r="4.2" fill="#C3C9D0" stroke="#6D7681" stroke-width=".6"/>'; });
-      g += '<rect x="' + (bx + 3.5) + '" y="' + (mid + 38) + '" width="' + (bw - 7) + '" height="14" rx="1.5" fill="#fff"/>' + txt(sp.short, cxm, mid + 48, 5.4, '#1B2028', 800);
+      g += '<rect x="' + (bx + 1) + '" y="' + (mid + 2) + '" width="' + (bw - 2) + '" height="86" rx="3" fill="#E9EAE6" stroke="#8A939E" stroke-width=".5"/><rect x="' + (bx + 2.4) + '" y="' + (mid + 14) + '" width="' + (bw - 4.8) + '" height="62" rx="1.5" fill="' + cc + '"/>';
+      [22, 35, 55, 68].forEach(function (dy) { [-1, 1].forEach(function (k) { g += '<circle cx="' + (cxm + k * 3) + '" cy="' + (mid + dy) + '" r="2.7" fill="#D5E3EC" stroke="#5E6772" stroke-width=".4"/><path d="M' + (cxm + k * 3 - 1.4) + ' ' + (mid + dy) + 'h2.8M' + (cxm + k * 3) + ' ' + (mid + dy - 1.4) + 'v2.8" stroke="#5E6772" stroke-width=".6"/>'; }); });
+      g += '<rect x="' + (bx + 4) + '" y="' + (mid + 41) + '" width="' + (bw - 8) + '" height="8" rx="1" fill="#fff"/>' + txt(sp.short, cxm, mid + 47, 4.6, '#1B2028', 800);
     } else if (kind === 'spd') {
       g += txt('SPD', cxm, mid + 26, 5.4, '#16324A');
       for (i = 0; i < Math.max(1, Math.round(w / 1)); i++) { var ww = bw / Math.max(1, w); g += '<rect x="' + (bx + i * ww + 3) + '" y="' + (mid + 36) + '" width="' + (ww - 6) + '" height="12" rx="1.2" fill="#22A055"/>'; }
@@ -109,7 +114,7 @@
     // etichetă
     var ly = bot + G_.ZB, d = des || '';
     g += '<rect x="' + (x + 0.9) + '" y="' + (ly + 1) + '" width="' + (w * TE - 1.8) + '" height="' + (G_.ZL - 2) + '" rx="1" fill="#FFFFFF" stroke="#C0C7CF" stroke-width=".5"/>';
-    if (d) g += txt(d, cxm, ly + 6.2, 3.6, '#1B2028', 700);
+    if (d) g += txt(d, cxm, ly + 6.2, w < 1 ? 2.4 : 3.6, '#1B2028', 700);
     var lab = it.lab || '';
     if (lab) {
       if (w >= 3) g += txt(lab.slice(0, Math.floor(w * TE / 2.0)), cxm, ly + 14, 3.1, '#333', 500);
@@ -310,7 +315,7 @@
     // 1 copertă
     var s = frame(proj, 1, N, 'Copertă');
     s += '<rect x="8" y="8" width="281" height="52" fill="#10151C"/>' + T('TABLOU STUDIO', 16, 24, 4.2, { c: '#E8590C', w: 700 }) + T(m.objekt || 'Proiect', 16, 40, 11, { c: '#fff', w: 700 }) + T('Documentația tabloului electric', 16, 52, 4.4, { c: '#C9D1DA' });
-    var kv = [['Client', m.kunde || '–'], ['Adresă', m.adresse || '–'], ['Schema de legare la pământ', m.netz], ['Data', m.datum], ['Întocmit de', m.bearbeiter || '–'], ['Șine DIN', proj.rails + ' × ' + proj.te + ' module'], ['Ocupare', u.used + ' / ' + u.cap + ' module (' + u.pct + ' %)'], ['Aparate', proj.items.length + ' buc.']];
+    var kv = [['Client', m.kunde || '–'], ['Adresă', m.adresse || '–'], ['Schema de legare la pământ', m.netz], ['Data', m.datum], ['Întocmit de', m.bearbeiter || '–'], ['Șine DIN', proj.rails + ' × ' + proj.te + ' module'], ['Ocupare', SQ.nz(u.used) + ' / ' + u.cap + ' module (' + u.pct + ' %)'], ['Aparate', proj.items.length + ' buc.']];
     kv.forEach(function (a, i) { s += T(a[0].toUpperCase(), 16, 74 + i * 14, 2.6, { c: '#777' }) + T(a[1], 16, 80 + i * 14, 4.2, { w: 700 }); });
     s += inner(cabinetSVG(proj, { zoom: 1 }), 120, 66, 164, 108);
     s += '<rect x="16" y="168" width="94" height="22" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Atenție', 19, 174, 3, { w: 700, c: '#B33F00' }) + T('Ajutor de proiectare și documentare. Nu înlocuiește', 19, 179, 2.6) + T('electricianul autorizat, calculul conform I7-2011', 19, 183, 2.6) + T('și nici verificarea sau recepția instalației.', 19, 187, 2.6);
