@@ -314,7 +314,7 @@
       bom.slice(b * bomPer, (b + 1) * bomPer).forEach(function (r, j) {
         var yy = hy + 9 + j * 8.4;
         if (j % 2) s += '<rect x="14" y="' + (yy - 5.4) + '" width="269" height="8" fill="#F2F4F6"/>';
-        s += T(String(r.pos), 16, yy, 3) + T(r.n + '×', 28, yy, 3, { w: 700 }) + T(r.name.slice(0, 52), 46, yy, 3) + T(r.data.slice(0, 64), 130, yy, 2.5, { c: '#444' }) + T(((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 26) || '–', 236, yy, 2.8, { c: '#444' });
+        s += T(String(r.pos), 16, yy, 3) + T(r.n + '×', 28, yy, 3, { w: 700 }) + T(r.name.slice(0, 52), 46, yy, 3) + T(r.data.slice(0, 64), 130, yy, 2.5, { c: '#444' }) + T(((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 53) || '–', 236, yy, Math.min(2.8, 76 / Math.max(1, ((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 53).length)), { c: '#444' });
       });
       s += T('Breiten in TE (1 TE = 17,5 mm) sind typische Herstellerwerte; Masse und Bestellnummern vor dem Einkauf mit dem Datenblatt prüfen.', 14, 172, 2.4, { c: '#666' });
       pages.push(wrap(s));
