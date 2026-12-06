@@ -1,0 +1,341 @@
+/* Razdjelnik Studio - model, knjižnica, popis dijelova, provjere. Bez ovisnosti. */
+(function (G) {
+  'use strict';
+  var TE = 17.5; // mm po modulu
+
+  var POLTXT = { '1P': '1P', '1P+N': '1P+N', '2P': '2P', '3P': '3P', '3P+N': '3P+N', '4P': '4P' };
+  var nz = function (n) { return String(n).replace('.', ','); };
+
+  /* Obitelji uređaja. opts = svojstva za odabir, def = zadano, w = širina u modulima (tipične vrijednosti proizvođača). */
+  var FAM = {
+    hs: { cat: 'schutz', label: 'Glavna sklopka', des: 'Q', kind: 'switch',
+      opts: { poles: ['2P', '3P', '4P'], In: [40, 63, 80, 100, 125] }, def: { poles: '3P', In: 63 },
+      w: function (p) { return { '2P': 2, '3P': 3, '4P': 4 }[p.poles]; },
+      name: function (p) { return 'Glavna sklopka ' + p.poles + ' ' + p.In + ' A'; },
+      short: function (p) { return p.In + 'A'; },
+      data: function (p) { return 'Rastavna sklopka, ' + POLTXT[p.poles] + ', ' + p.In + ' A, AC 400 V'; } },
+    ls: { cat: 'schutz', label: 'Automatski osigurač', des: 'F', kind: 'breaker',
+      opts: { poles: ['1P', '1P+N', '2P', '3P', '3P+N', '4P'], ch: ['B', 'C', 'D'], In: [6, 10, 13, 16, 20, 25, 32, 40, 50, 63] },
+      def: { poles: '1P', ch: 'B', In: 16 },
+      w: function (p) { return { '1P': 1, '1P+N': 2, '2P': 2, '3P': 3, '3P+N': 4, '4P': 4 }[p.poles]; },
+      name: function (p) { return 'Automatski osigurač ' + p.ch + p.In + ' ' + p.poles; },
+      short: function (p) { return p.ch + p.In; },
+      data: function (p) { return 'Instalacijski prekidač (MCB), ' + POLTXT[p.poles] + ', karakteristika ' + p.ch + ', ' + p.In + ' A, 6 kA'; } },
+    fi: { cat: 'schutz', label: 'FID sklopka', des: 'F', kind: 'rcd',
+      opts: { poles: ['2P', '4P'], In: [25, 40, 63, 80], mA: [10, 30, 100, 300, 500], rt: ['A', 'F', 'B'] },
+      def: { poles: '4P', In: 40, mA: 30, rt: 'A' },
+      w: function (p) { return p.poles === '2P' ? 2 : 4; },
+      name: function (p) { return 'FID sklopka ' + p.poles + ' ' + p.In + ' A ' + p.mA + ' mA tip ' + p.rt; },
+      short: function (p) { return p.mA + 'mA'; },
+      data: function (p) { return 'Zaštitna strujna sklopka (RCD), ' + POLTXT[p.poles] + ', ' + p.In + ' A, ' + p.mA + ' mA, tip ' + p.rt; } },
+    rcbo: { cat: 'schutz', label: 'FID + automatski osigurač', des: 'F', kind: 'rcbo',
+      opts: { poles: ['1P+N', '3P+N'], ch: ['B', 'C'], In: [6, 10, 13, 16, 20, 25, 32, 40], mA: [10, 30, 300], rt: ['A', 'F'] },
+      def: { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' },
+      w: function (p) { return p.poles === '1P+N' ? 2 : 4; },
+      name: function (p) { return 'RCBO ' + p.ch + p.In + ' ' + p.poles + ' ' + p.mA + ' mA tip ' + p.rt; },
+      short: function (p) { return p.ch + p.In; },
+      data: function (p) { return 'Kombinirana zaštitna sklopka (RCBO), ' + POLTXT[p.poles] + ', ' + p.ch + p.In + ', ' + p.mA + ' mA, tip ' + p.rt; } },
+    spd: { cat: 'schutz', label: 'Odvodnik prenapona', des: 'F', kind: 'spd',
+      opts: { var: ['Tip 1+2 · 3P+N', 'Tip 2 · 3P+N', 'Tip 2 · 1P+N', 'Tip 3 · 1P+N'] }, def: { var: 'Tip 2 · 3P+N' },
+      w: function (p) { return /3P\+N/.test(p['var']) ? 4 : 2; },
+      name: function (p) { return 'Odvodnik prenapona ' + p['var']; },
+      short: function (p) { return p['var'].split(' · ')[0].replace('Tip ', 'T'); },
+      data: function (p) { return 'Uređaj za zaštitu od prenapona (SPD), ' + p['var'] + ', Uc 275 V'; } },
+    mpm: { cat: 'steuern', label: 'Motorna zaštitna sklopka', des: 'Q', kind: 'mpm',
+      opts: { rng: ['0,4–0,63', '0,63–1', '1–1,6', '1,6–2,5', '2,5–4', '4–6,3', '6,3–10', '9–14', '13–18', '17–23', '20–25', '24–32'] }, def: { rng: '4–6,3' },
+      w: function () { return 3; },
+      name: function (p) { return 'Motorna zaštitna sklopka ' + p.rng + ' A'; },
+      short: function (p) { return p.rng.split('–')[1]; },
+      data: function (p) { return 'Motorna zaštitna sklopka, tropolna, područje podešavanja ' + p.rng + ' A'; } },
+    sch: { cat: 'steuern', label: 'Kontaktor', des: 'K', kind: 'contactor',
+      opts: { var: ['Instalacijski kontaktor 2NO', 'Instalacijski kontaktor 4NO', 'Snažni kontaktor 3P'], In: [9, 12, 18, 25, 32, 40, 63], coil: ['24 V DC', '24 V AC', '230 V AC'] },
+      def: { 'var': 'Snažni kontaktor 3P', In: 18, coil: '230 V AC' },
+      valid: function (p) { var l = p['var'] === 'Snažni kontaktor 3P'; return l ? [9, 12, 18, 25, 32].indexOf(p.In) >= 0 : [25, 40, 63].indexOf(p.In) >= 0; },
+      w: function (p) { return { 'Instalacijski kontaktor 2NO': 2, 'Instalacijski kontaktor 4NO': 4, 'Snažni kontaktor 3P': 3 }[p['var']]; },
+      name: function (p) { return p['var'] + ' ' + p.In + ' A, zavojnica ' + p.coil; },
+      short: function (p) { return 'K ' + p.In + 'A'; },
+      data: function (p) { return p['var'] + ', ' + p.In + ' A, napon zavojnice ' + p.coil; } },
+    rel: { cat: 'steuern', label: 'Releji / vrijeme', des: 'K', kind: 'relay',
+      opts: { var: ['Impulsni relej 1NO', 'Impulsni relej 2NO', 'Stepenišni automat', 'Multifunkcijski vremenski relej', 'Sučelni relej 1C 24 V', 'Sučelni relej 2C 24 V', 'Digitalni vremenski sat', 'Sumračna sklopka'] },
+      def: { 'var': 'Impulsni relej 1NO' },
+      w: function (p) { return { 'Impulsni relej 1NO': 1, 'Impulsni relej 2NO': 2, 'Stepenišni automat': 2, 'Multifunkcijski vremenski relej': 1, 'Sučelni relej 1C 24 V': 1, 'Sučelni relej 2C 24 V': 1, 'Digitalni vremenski sat': 2, 'Sumračna sklopka': 2 }[p['var']]; },
+      name: function (p) { return p['var']; },
+      short: function (p) { return p['var'].replace('Impulsni relej', 'IR').replace('Sučelni relej', 'SR').replace('Stepenišni automat', 'SA').replace('Multifunkcijski vremenski relej', 'VR').replace('Digitalni vremenski sat', 'SAT').replace('Sumračna sklopka', 'SUM'); },
+      data: function (p) { return p['var'] + ' (montaža na DIN-šinu)'; } },
+    psu: { cat: 'auto', label: 'Napajanje 24 V DC', des: 'G', kind: 'psu',
+      opts: { A: [1.3, 2.5, 5, 10] }, def: { A: 2.5 },
+      w: function (p) { return { 1.3: 2, 2.5: 3, 5: 4, 10: 6 }[p.A]; },
+      name: function (p) { return 'Napajanje 24 V DC ' + nz(p.A) + ' A'; },
+      short: function (p) { return nz(p.A) + 'A'; },
+      data: function (p) { return 'Prekidačko napajanje AC 230 V / DC 24 V, ' + nz(p.A) + ' A'; } },
+    plc: { cat: 'auto', label: 'Upravljanje / PLC', des: 'A', kind: 'plc',
+      opts: { var: ['Logički modul 8U/4I', 'Proširenje 4U/4I', 'Kompaktni PLC 14U/10I', 'Kompaktni PLC 24U/16I'] }, def: { 'var': 'Logički modul 8U/4I' },
+      w: function (p) { return { 'Logički modul 8U/4I': 4, 'Proširenje 4U/4I': 2, 'Kompaktni PLC 14U/10I': 8, 'Kompaktni PLC 24U/16I': 12 }[p['var']]; },
+      name: function (p) { return p['var']; },
+      short: function (p) { return p['var'].indexOf('PLC') >= 0 ? 'PLC' : (p['var'].indexOf('Proš') === 0 ? 'EXT' : 'LOGIKA'); },
+      data: function (p) { return p['var'] + ', montaža na DIN-šinu'; } },
+    meter: { cat: 'messen', label: 'Brojilo / mjerni uređaj', des: 'P', kind: 'meter',
+      opts: { var: ['Brojilo djelatne energije jednofazno 63 A', 'Brojilo djelatne energije trofazno 63 A', 'Voltmetar 0–500 V', 'Ampermetar 5 A (sa strujnim transformatorom)', 'Brojač radnih sati'] }, def: { 'var': 'Brojilo djelatne energije trofazno 63 A' },
+      w: function (p) { return { 'Brojilo djelatne energije jednofazno 63 A': 2, 'Brojilo djelatne energije trofazno 63 A': 4, 'Voltmetar 0–500 V': 2, 'Ampermetar 5 A (sa strujnim transformatorom)': 2, 'Brojač radnih sati': 2 }[p['var']]; },
+      name: function (p) { return p['var']; },
+      short: function (p) { return /Volt/.test(p['var']) ? 'V' : /Amper/.test(p['var']) ? 'A' : /sati/.test(p['var']) ? 'h' : 'kWh'; },
+      data: function (p) { return p['var'] + ', montaža na DIN-šinu'; } },
+    term: { cat: 'klemmen', label: 'Stezaljke / utičnice', des: 'X', kind: 'term',
+      opts: { var: ['N-sabirnica 12 mjesta', 'PE-sabirnica 12 mjesta', 'Razdjelni blok 4P 125 A', 'Modularna utičnica (šuko)'] }, def: { 'var': 'N-sabirnica 12 mjesta' },
+      w: function (p) { return { 'N-sabirnica 12 mjesta': 2, 'PE-sabirnica 12 mjesta': 2, 'Razdjelni blok 4P 125 A': 4, 'Modularna utičnica (šuko)': 3 }[p['var']]; },
+      name: function (p) { return p['var']; },
+      short: function (p) { return /^N-/.test(p['var']) ? 'N' : /^PE/.test(p['var']) ? 'PE' : /utičnica/.test(p['var']) ? 'UT' : 'RB'; },
+      data: function (p) { return p['var']; } },
+    lamp: { cat: 'klemmen', label: 'Signalne svjetiljke / tipkala', des: 'H', kind: 'lamp',
+      opts: { var: ['Signalna svjetiljka', 'Tipkalo'], color: ['zelena', 'crvena', 'žuta', 'bijela', 'plava'] }, def: { 'var': 'Signalna svjetiljka', color: 'zelena' },
+      w: function () { return 1; },
+      name: function (p) { return p['var'] + ' ' + p.color + ' (modular)'; },
+      short: function (p) { return p['var'] === 'Signalna svjetiljka' ? 'H' : 'S'; },
+      data: function (p) { return p['var'] + ' ' + p.color + ', modular, 230 V'; } },
+    blank: { cat: 'klemmen', label: 'Slijepi poklopac', des: '', kind: 'blank',
+      opts: { TE: [1, 2, 3, 4] }, def: { TE: 1 },
+      w: function (p) { return p.TE; },
+      name: function (p) { return 'Slijepi poklopac ' + p.TE + (p.TE === 1 ? ' modul' : ' modula'); },
+      short: function () { return ''; },
+      data: function (p) { return 'Slijepi poklopac, ' + p.TE + (p.TE === 1 ? ' modul' : ' modula'); } }
+  };
+
+  var CATS = [
+    { id: 'all', label: 'Popularno' },
+    { id: 'schutz', label: 'Zaštita' },
+    { id: 'steuern', label: 'Upravljanje' },
+    { id: 'messen', label: 'Mjerenje' },
+    { id: 'auto', label: 'Automatizacija' },
+    { id: 'klemmen', label: 'Stezaljke' }
+  ];
+
+  var POP = [ // popularne varijante (početni ekran)
+    ['hs', { poles: '3P', In: 63 }], ['hs', { poles: '4P', In: 63 }], ['spd', { 'var': 'Tip 2 · 3P+N' }],
+    ['fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }], ['fi', { poles: '2P', In: 25, mA: 30, rt: 'A' }],
+    ['ls', { poles: '1P', ch: 'B', In: 10 }], ['ls', { poles: '1P', ch: 'B', In: 16 }], ['ls', { poles: '3P', ch: 'B', In: 16 }],
+    ['ls', { poles: '3P', ch: 'C', In: 20 }], ['ls', { poles: '1P+N', ch: 'C', In: 16 }], ['rcbo', { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' }],
+    ['sch', { 'var': 'Snažni kontaktor 3P', In: 18, coil: '230 V AC' }], ['mpm', { rng: '4–6,3' }], ['rel', { 'var': 'Impulsni relej 1NO' }],
+    ['meter', { 'var': 'Brojilo djelatne energije trofazno 63 A' }], ['psu', { A: 2.5 }], ['plc', { 'var': 'Logički modul 8U/4I' }],
+    ['term', { 'var': 'N-sabirnica 12 mjesta' }], ['term', { 'var': 'PE-sabirnica 12 mjesta' }], ['lamp', { 'var': 'Signalna svjetiljka', color: 'zelena' }], ['blank', { TE: 1 }]
+  ];
+
+  function spec(type, p) {
+    var f = FAM[type];
+    return { type: type, p: p, name: f.name(p), short: f.short(p), w: f.w(p), data: f.data(p), cat: f.cat };
+  }
+
+  var VARS = null;
+  function allVariants() {
+    if (VARS) return VARS;
+    var out = [];
+    Object.keys(FAM).forEach(function (t) {
+      var f = FAM[t], keys = Object.keys(f.opts);
+      var rec = function (i, cur) {
+        if (i === keys.length) {
+          if (f.valid && !f.valid(cur)) return;
+          out.push(spec(t, Object.assign({}, cur)));
+          return;
+        }
+        f.opts[keys[i]].forEach(function (v) { var c = Object.assign({}, cur); c[keys[i]] = v; rec(i + 1, c); });
+      };
+      rec(0, {});
+    });
+    VARS = out;
+    return out;
+  }
+
+  var norm = function (s) { return String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[^a-z0-9+,.]/g, ''); };
+  function search(q, cat) {
+    var all = allVariants();
+    q = (q || '').trim();
+    if (!q) {
+      if (cat && cat !== 'all') return all.filter(function (v) { return v.cat === cat; }).slice(0, 60);
+      return POP.map(function (a) { return spec(a[0], Object.assign({}, FAM[a[0]].def, a[1])); });
+    }
+    var toks = q.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    var res = all.filter(function (v) {
+      if (cat && cat !== 'all' && v.cat !== cat) return false;
+      var hay = norm(v.name + ' ' + v.data);
+      return toks.every(function (t) { return hay.indexOf(t) >= 0; });
+    });
+    return res.slice(0, 80);
+  }
+
+  /* vodiči uređaja (za boje kabela) */
+  function conductors(it) {
+    var t = it.t, p = it.p, ph = it.ph || 'L1';
+    var pl = p.poles || '';
+    if (t === 'mpm' || t === 'sch' && p['var'] === 'Snažni kontaktor 3P') return ['L1', 'L2', 'L3'];
+    if (t === 'sch') return p['var'] === 'Instalacijski kontaktor 4NO' ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
+    if (t === 'spd') return /3P\+N/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
+    if (t === 'psu') return [ph, 'N'];
+    if (t === 'meter') return /trofazno/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : (/jednofazno/.test(p['var']) ? [ph, 'N'] : []);
+    if (t === 'term') return /^N-/.test(p['var']) ? ['N'] : /^PE/.test(p['var']) ? ['PE'] : [];
+    if (t === 'rel' || t === 'plc' || t === 'lamp' || t === 'blank') return [];
+    if (pl === '1P') return [ph];
+    if (pl === '1P+N' || pl === '2P') return [ph, 'N'];
+    if (pl === '3P') return ['L1', 'L2', 'L3'];
+    return ['L1', 'L2', 'L3', 'N'];
+  }
+  function currentOf(it) { return it.p.In || 0; }
+  function isCircuit(it) { return it.t === 'ls' || it.t === 'rcbo' || it.t === 'mpm' || it.t === 'psu'; }
+  function isSinglePh(it) { var c = conductors(it); return c.length >= 1 && c.length <= 2 && c[0] !== 'N' && c[0] !== 'PE' && it.t !== 'mpm'; }
+
+  /* ---------- Model ---------- */
+  var uid = 0;
+  function newId() { uid++; return 'i' + Date.now().toString(36) + uid; }
+  function newProject(opt) {
+    opt = opt || {};
+    return { v: 1, id: 'p' + Date.now().toString(36), meta: { kunde: '', objekt: 'Novi projekt', adresse: '', bearbeiter: '', netz: 'TN-C-S (400/230 V)', datum: new Date().toISOString().slice(0, 10) },
+      rails: opt.rails || 2, te: opt.te || 24, items: [] };
+  }
+  function sorted(proj) { return proj.items.slice().sort(function (a, b) { return a.r - b.r || a.x - b.x; }); }
+  function itemW(it) { return FAM[it.t].w(it.p); }
+  function fits(proj, r, x, w, ignoreId) {
+    if (r < 0 || r >= proj.rails || x < 0 || x + w > proj.te) return false;
+    return !proj.items.some(function (o) { return o.id !== ignoreId && o.r === r && x < o.x + itemW(o) && o.x < x + w; });
+  }
+  function firstFree(proj, w, r0) {
+    for (var r = r0 || 0; r < proj.rails; r++) for (var x = 0; x + w <= proj.te; x++) if (fits(proj, r, x, w)) return { r: r, x: x };
+    for (r = 0; r < (r0 || 0); r++) for (x = 0; x + w <= proj.te; x++) if (fits(proj, r, x, w)) return { r: r, x: x };
+    return null;
+  }
+  function phaseLoad(proj) {
+    var s = { L1: 0, L2: 0, L3: 0 };
+    proj.items.forEach(function (it) {
+      if (!isCircuit(it) && it.t !== 'fi') return;
+      if (it.t === 'fi') return;
+      var c = conductors(it);
+      if (it.t === 'mpm') { return; }
+      var I = currentOf(it);
+      var ph = c.filter(function (x) { return x === 'L1' || x === 'L2' || x === 'L3'; });
+      if (ph.length === 1) s[ph[0]] += I; else if (ph.length === 3) { s.L1 += I; s.L2 += I; s.L3 += I; }
+    });
+    return s;
+  }
+  function autoPhase(proj) {
+    var s = phaseLoad(proj), best = 'L1';
+    ['L1', 'L2', 'L3'].forEach(function (k) { if (s[k] < s[best]) best = k; });
+    return best;
+  }
+  function addItem(proj, type, p, r, x) {
+    var it = { id: newId(), t: type, p: Object.assign({}, FAM[type].def, p), ph: 'L1', lab: '', bn: '', hs: '', r: r, x: x };
+    it.ph = autoPhase(proj);
+    proj.items.push(it);
+    return it;
+  }
+  function designators(proj) {
+    var cnt = {}, map = {};
+    sorted(proj).forEach(function (it) {
+      var d = FAM[it.t].des;
+      if (!d) return;
+      cnt[d] = (cnt[d] || 0) + 1;
+      map[it.id] = '-' + d + cnt[d];
+    });
+    return map;
+  }
+  /* grupe (FID -> uređaji iza nje) redom čitanja */
+  function groups(proj) {
+    var S = sorted(proj), chain = [], gs = [], cur = null, other = [];
+    S.forEach(function (it) {
+      if (it.t === 'blank') return;
+      if (it.t === 'hs' || it.t === 'spd' || (it.t === 'meter' && /energije/.test(it.p['var']))) { chain.push(it); return; }
+      if (it.t === 'fi') { cur = { fi: it, circuits: [] }; gs.push(cur); return; }
+      if (isCircuit(it)) {
+        if (it.t === 'rcbo') { gs.push({ fi: null, own: it, circuits: [it] }); cur = null; return; }
+        if (!cur) { cur = { fi: null, circuits: [] }; gs.push(cur); }
+        cur.circuits.push(it); return;
+      }
+      other.push(it);
+    });
+    return { chain: chain, groups: gs, other: other };
+  }
+  var QUER = { 6: '1,5', 10: '1,5', 13: '1,5', 16: '2,5', 20: '2,5', 25: '4', 32: '6', 40: '10', 50: '10', 63: '16' };
+  function cable(it) {
+    var c = conductors(it), n = c.length + 1;
+    if (it.t === 'psu') return 'H05VV-F 3×1,5';
+    var q = QUER[it.p.In] || '–';
+    return 'Kabel ' + (n < 3 ? 3 : n) + '×' + q;
+  }
+
+  /* ---------- Popis dijelova ---------- */
+  function bom(proj) {
+    var rows = {}, order = [];
+    sorted(proj).forEach(function (it) {
+      var sp = spec(it.t, it.p);
+      var key = it.t + '|' + sp.name + '|' + (it.bn || '') + '|' + (it.hs || '');
+      if (!rows[key]) { rows[key] = { n: 0, name: sp.name, data: sp.data, bn: it.bn || '', hs: it.hs || '', te: sp.w, t: it.t }; order.push(key); }
+      rows[key].n++;
+    });
+    return order.map(function (k, i) { var r = rows[k]; r.pos = i + 1; return r; });
+  }
+  function usage(proj) {
+    var used = proj.items.reduce(function (a, it) { return a + itemW(it); }, 0), cap = proj.rails * proj.te;
+    return { used: used, cap: cap, free: cap - used, pct: cap ? Math.round(used / cap * 100) : 0 };
+  }
+
+  /* ---------- Provjera vjerojatnosti (napomene, nije primopredaja) ---------- */
+  function checks(proj) {
+    var out = [], g = groups(proj), u = usage(proj);
+    var add = function (lvl, t, d) { out.push({ lvl: lvl, t: t, d: d }); };
+    if (!proj.items.length) { add('info', 'Još je prazno', 'Povuci uređaje na DIN-šine i ovdje će se pojaviti napomene.'); return out; }
+    var hs = proj.items.filter(function (i) { return i.t === 'hs'; });
+    if (!hs.length) add('warn', 'Nema glavne sklopke', 'Svaki razdjelnik treba mogućnost isključenja napajanja (glavna ili rastavna sklopka). HRN HD 60364-5-53.');
+    if (!proj.items.some(function (i) { return i.t === 'spd'; })) add('info', 'Provjeri zaštitu od prenapona', 'Nema SPD-a. Je li odvodnik prenapona potreban, ovisi o HRN HD 60364-4-44 i -5-53 te o procjeni rizika.');
+    g.groups.forEach(function (gr, idx) {
+      var no = 'Grupa ' + (idx + 1);
+      if (!gr.fi && !gr.own) {
+        var short = gr.circuits.filter(function (c) { return c.t === 'ls' && c.p.In <= 32; });
+        if (short.length) add('warn', 'Bez zaštite FID sklopkom', 'Automatskih osigurača do 32 A bez FID sklopke ispred: ' + short.length + '. Strujni krugovi utičnica traže FID sklopku od najviše 30 mA (HRN HD 60364-4-41).');
+      }
+      if (gr.fi) {
+        var mx = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0);
+        if (mx > gr.fi.p.In) add('warn', 'FID sklopka premala (' + no + ')', 'Automatski osigurač iza nje (' + mx + ' A) veći je od FID sklopke (' + gr.fi.p.In + ' A). Nazivna struja FID sklopke ne bi smjela biti manja od nadstrujne zaštite ispred nje.');
+        if (gr.circuits.length > 6) add('info', 'Mnogo krugova na jednoj FID sklopki (' + no + ')', 'Krugova iza jedne FID sklopke: ' + gr.circuits.length + '. Kad zadrži, ispada cijela grupa; više FID sklopki povećava raspoloživost.');
+        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return c.t === 'ls' && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(c.p.poles); })) add('info', 'FID sklopka od ' + gr.fi.p.mA + ' mA (' + no + ')', 'Kao dodatna zaštita utičnica vrijedi 30 mA. Veća struja okidanja ima smisla samo kao zaštita od požara ili selektivna predzaštita.');
+      }
+    });
+    var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;
+    if (hsI) proj.items.forEach(function (it) { if (it.t === 'ls' && it.p.In > hsI) add('warn', 'Osigurač veći od glavne sklopke', it.p.ch + it.p.In + ' premašuje glavnu sklopku od ' + hsI + ' A.'); });
+    var s = phaseLoad(proj), vals = [s.L1, s.L2, s.L3], mx2 = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
+    if (mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Faze nejednako opterećene', 'Zbroj nazivnih struja L1 ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + ' A. Jednofazne krugove ravnomjerno rasporedi na L1/L2/L3 (bira se na svakom uređaju).');
+    if (u.cap && u.free / u.cap < 0.2) add('warn', 'Mala rezerva prostora', 'Slobodnih modula: ' + u.free + ' od ' + u.cap + ' (' + Math.round(u.free / u.cap * 100) + ' %). Preporuka iz prakse je oko 20 % rezerve.');
+    if (!out.length || out.every(function (o) { return o.lvl === 'info'; })) add('ok', 'Nema očitih propusta', 'Ova provjera je samo pomoć za procjenu vjerojatnosti. Dimenzioniranje, selektivnost, otpornost na kratki spoj i primopredaju obavlja ovlašteni električar.');
+    return out;
+  }
+
+  /* ---------- Primjer projekta: obiteljska kuća ---------- */
+  function sample() {
+    var p = newProject({ rails: 2, te: 24 });
+    p.meta.kunde = 'Obitelj Horvat'; p.meta.objekt = 'Razdjelnik kuće, 12 kW'; p.meta.adresse = 'Primjerna ulica 12, Zagreb'; p.meta.bearbeiter = 'Primjer projekta';
+    var x = 0, r = 0;
+    var put = function (t, pr, lab, ph) { var it = addItem(p, t, pr, r, x); it.lab = lab || ''; if (ph) it.ph = ph; x += itemW(it); return it; };
+    put('hs', { poles: '3P', In: 63 }, 'Glavna');
+    put('spd', { 'var': 'Tip 2 · 3P+N' }, 'Prenaponska');
+    put('fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }, 'FID grupa 1');
+    put('ls', { poles: '3P', ch: 'B', In: 16 }, 'Štednjak');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Utičnice kuhinja', 'L1');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Perilica posuđa', 'L2');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Perilica rublja', 'L3');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Utičnice dnevni boravak', 'L1');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Utičnice spavaća soba', 'L2');
+    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Rasvjeta prizemlje', 'L3');
+    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Rasvjeta kat', 'L1');
+    r = 1; x = 0;
+    put('fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }, 'FID grupa 2');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Utičnice kupaonica', 'L2');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Dječja soba', 'L3');
+    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Garaža', 'L1');
+    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Vanjska rasvjeta', 'L2');
+    put('ls', { poles: '3P', ch: 'C', In: 16 }, 'Punionica / grijanje', 'L1');
+    put('rel', { 'var': 'Impulsni relej 1NO' }, 'Rasvjeta hodnik');
+    put('term', { 'var': 'N-sabirnica 12 mjesta' }, '');
+    put('term', { 'var': 'PE-sabirnica 12 mjesta' }, '');
+    return p;
+  }
+
+  G.SQ = { TE: TE, FAM: FAM, CATS: CATS, POLTXT: POLTXT, spec: spec, search: search, allVariants: allVariants,
+    conductors: conductors, isCircuit: isCircuit, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
+    addItem: addItem, designators: designators, groups: groups, cable: cable, bom: bom, usage: usage, checks: checks, phaseLoad: phaseLoad,
+    autoPhase: autoPhase, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };
+})(window);
