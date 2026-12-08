@@ -168,28 +168,35 @@
 
   function sldSegments(proj, maxCols) {
     var G2 = SQ.groups(proj), segs = [];
-    G2.groups.forEach(function (gr) {
-      var cs = gr.circuits.slice();
-      if (!cs.length) { segs.push({ g: gr, c: [], cont: false }); return; }
-      for (var i = 0; i < cs.length; i += maxCols) segs.push({ g: gr, c: cs.slice(i, i + maxCols), cont: i > 0 });
-    });
+    var kidsOf = function (g) { return G2.groups.filter(function (o) { return o.parent === g; }); };
+    var leaves = function (g) { return g.circuits.length + kidsOf(g).reduce(function (a, k) { return a + leaves(k); }, 0) || 1; };
+    var tree = function (g) { return { g: g, c: g.circuits.slice(), kids: kidsOf(g).map(tree), cont: false, from: null, n: leaves(g) }; };
+    var put = function (g, from) {
+      if (leaves(g) <= maxCols) { var t = tree(g); t.from = from; segs.push(t); return; }
+      // nu încape pe o pagină: circuitele proprii în bucăți, grupele din aval separat, cu trimitere „din …”
+      for (var i = 0; i === 0 || i < g.circuits.length; i += maxCols) { var c = g.circuits.slice(i, i + maxCols); segs.push({ g: g, c: c, kids: [], cont: i > 0, from: from, n: c.length || 1 }); }
+      kidsOf(g).forEach(function (k) { put(k, g); });
+    };
+    G2.groups.filter(function (g) { return !g.parent; }).forEach(function (g) { put(g, null); });
     return { chain: G2.chain, other: G2.other, segs: segs };
   }
   function sldPages(proj, maxCols) {
     maxCols = maxCols || 10;
     var S = sldSegments(proj, maxCols), pages = [], cur = [], cols = 0;
     S.segs.forEach(function (sg) {
-      var n = Math.max(1, sg.c.length);
+      var n = sg.n;
       if (cols + n > maxCols && cur.length) { pages.push(cur); cur = []; cols = 0; }
       cur.push(sg); cols += n;
     });
     if (cur.length || !pages.length) pages.push(cur);
+    pages.forEach(function (p) { p.sort(function (a, b) { return (a.from ? 1 : 0) - (b.from ? 1 : 0); }); });
     return { chain: S.chain, other: S.other, pages: pages };
   }
   function sldSVG(proj, segs, first, chain, other, o) {
     o = o || {};
     var des = SQ.designators(proj), colW = 78, gapG = 30, x0 = 76, s = '', y = 44;
-    var cols = segs.reduce(function (a, sg) { return a + Math.max(1, sg.c.length); }, 0), W = Math.max(520, x0 + 40 + cols * colW + segs.length * gapG + 20), H;
+    var width = function (sg) { sg.w = Math.max(colW, sg.c.length * colW + sg.kids.reduce(function (a, k) { return a + width(k); }, 0) + gapG * Math.max(0, sg.kids.length - (sg.c.length ? 0 : 1))); return sg.w; };
+    var W = Math.max(520, x0 + 40 + segs.reduce(function (a, sg) { return a + width(sg) + gapG; }, 0) + 20), H;
     // alimentare / lanț
     s += t('Alimentare', x0, 14, 11, { a: 'middle', w: 700 }) + t(proj.meta.netz, x0, 26, 8.5, { a: 'middle', c: '#444' });
     var yy = 34;
@@ -219,41 +226,43 @@
       yy += 6;
     }
     var yBus = yy + 14;
-    var xs = x0 + 18, centers = [], cx0 = xs;
-    segs.forEach(function (sg) {
-      var n = Math.max(1, sg.c.length), gw = n * colW;
-      sg.x = cx0; sg.w = gw; sg.cx = cx0 + gw / 2; centers.push(sg.cx);
-      cx0 += gw + gapG;
-    });
+    var centers = [], cx0 = x0 + 18;
+    var place = function (sg, x) {
+      sg.x = x; sg.cx = x + sg.w / 2;
+      var kx = x + sg.c.length * colW + (sg.c.length ? gapG : 0);
+      sg.kids.forEach(function (k) { place(k, kx); kx += k.w + gapG; });
+    };
+    segs.forEach(function (sg) { place(sg, cx0); if (!sg.from) centers.push(sg.cx); cx0 += sg.w + gapG; });
     var busEnd = centers.length ? centers[centers.length - 1] : x0;
     s += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x0 + '" y2="' + yBus + '" stroke="#111" stroke-width="1.4"/>';
     s += '<line x1="' + x0 + '" y1="' + yBus + '" x2="' + busEnd + '" y2="' + yBus + '" stroke="#111" stroke-width="3"/>';
     s += t('L1 L2 L3 N PE', x0 + 6, yBus - 5, 7.5, { c: '#555' });
-    var yF = yBus, yLoc, maxY = yBus + 120;
-    segs.forEach(function (sg) {
-      var gr = sg.g, hasFI = !!gr.fi && !sg.cont;
-      var yTop = yBus;
-      s += '<line x1="' + sg.cx + '" y1="' + yBus + '" x2="' + sg.cx + '" y2="' + (yBus + 12) + '" stroke="#111" stroke-width="1.4"/>';
-      var yEnd = yBus + 12;
+    var maxY = yBus + 120;
+    var draw = function (sg, yIn) {
+      var gr = sg.g, yLoc;
+      s += '<line x1="' + sg.cx + '" y1="' + yIn + '" x2="' + sg.cx + '" y2="' + (yIn + 12) + '" stroke="#111" stroke-width="1.4"/>';
+      var yEnd = yIn + 12;
       if (gr.fi) {
-        s += symbol('rcd', sg.cx, yBus + 12, gr.fi.p.poles);
-        s += t((des[gr.fi.id] || '') + ' RCD ' + gr.fi.p.In + 'A/' + gr.fi.p.mA + 'mA/' + gr.fi.p.rt + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yBus + 36, 8.5, { w: 700 });
-        if (gr.fi.lab) s += t(gr.fi.lab, sg.cx + 20, yBus + 47, 8, { c: '#444' });
-        yEnd = yBus + 12 + 56;
+        s += symbol('rcd', sg.cx, yIn + 12, gr.fi.p.poles);
+        s += t((des[gr.fi.id] || '') + ' RCD ' + gr.fi.p.In + 'A/' + gr.fi.p.mA + 'mA/' + gr.fi.p.rt + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yIn + 36, 8.5, { w: 700 });
+        if (gr.fi.lab) s += t(gr.fi.lab, sg.cx + 20, yIn + 47, 8, { c: '#444' });
+        yEnd = yIn + 12 + 56;
       } else if (gr.head) {
-        s += symbol('fswitch', sg.cx, yBus + 12, gr.head.p.poles);
-        s += t((des[gr.head.id] || '') + ' ' + gr.head.p.fz + ' ' + gr.head.p.In + 'A' + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yBus + 36, 8.5, { w: 700 });
-        var prot = gr.upfi ? 'din ' + (des[gr.upfi.id] || '') + ' RCD ' + gr.upfi.p.mA + 'mA' : (gr.circuits.some(function (c) { return c.t !== 'rcbo'; }) ? 'fără RCD' : '');
-        s += t([prot, gr.head.lab].filter(Boolean).join(' · '), sg.cx + 20, yBus + 47, 8, { c: prot === 'fără RCD' ? '#B91C1C' : '#444' });
-        yEnd = yBus + 12 + 56;
+        var mcb = SQ.isMcb(gr.head);
+        s += symbol(mcb ? 'breaker' : 'fswitch', sg.cx, yIn + 12, SQ.polesOf(gr.head));
+        s += t((des[gr.head.id] || '') + ' ' + (mcb ? gr.head.p.ch + gr.head.p.In + ' ' + SQ.polesOf(gr.head) : gr.head.p.fz + ' ' + gr.head.p.In + 'A') + (sg.cont ? ' (cont.)' : ''), sg.cx + 20, yIn + 36, 8.5, { w: 700 });
+        var prot = !gr.upfi && gr.circuits.some(function (c) { return c.t !== 'rcbo'; }) ? 'fără RCD' : '';
+        s += t([prot, gr.head.lab].filter(Boolean).join(' · '), sg.cx + 20, yIn + 47, 8, { c: prot ? '#B91C1C' : '#444' });
+        yEnd = yIn + 12 + 56;
       } else if (!gr.own) {
-        s += t('fără RCD', sg.cx + 8, yBus + 30, 8.5, { c: '#B91C1C', w: 700 });
-        yEnd = yBus + 12 + 30;
+        s += t('fără RCD', sg.cx + 8, yIn + 30, 8.5, { c: '#B91C1C', w: 700 });
+        yEnd = yIn + 12 + 30;
       }
       yLoc = yEnd + 14;
       s += '<line x1="' + sg.cx + '" y1="' + yEnd + '" x2="' + sg.cx + '" y2="' + yLoc + '" stroke="#111" stroke-width="1.4"/>';
       var cxs = sg.c.map(function (c, i) { return sg.x + i * colW + colW / 2; });
-      if (cxs.length > 1) s += '<line x1="' + cxs[0] + '" y1="' + yLoc + '" x2="' + cxs[cxs.length - 1] + '" y2="' + yLoc + '" stroke="#111" stroke-width="2.4"/>';
+      var pts = cxs.concat(sg.kids.map(function (k) { return k.cx; }), [sg.cx]), xa = Math.min.apply(null, pts), xb = Math.max.apply(null, pts);
+      if (xb > xa) s += '<line x1="' + xa + '" y1="' + yLoc + '" x2="' + xb + '" y2="' + yLoc + '" stroke="#111" stroke-width="2.4"/>';
       sg.c.forEach(function (c, i) {
         var cx = cxs[i], kind = SQ.FAM[c.t].kind, yy2 = yLoc;
         s += '<line x1="' + cx + '" y1="' + yLoc + '" x2="' + cx + '" y2="' + (yLoc + 10) + '" stroke="#111" stroke-width="1.4"/>';
@@ -273,7 +282,15 @@
         if (c.lab) s += t(c.lab.slice(0, 26), cx + 3, yt + 52, 8, { rot: 90 });
         maxY = Math.max(maxY, yt + 52 + Math.min(c.lab.length, 26) * 4.3 + 8);
       });
-      if (!sg.c.length) maxY = Math.max(maxY, yLoc + 40);
+      sg.kids.forEach(function (k) { draw(k, yLoc); });
+      if (!sg.c.length && !sg.kids.length) maxY = Math.max(maxY, yLoc + 40);
+    };
+    segs.forEach(function (sg) {
+      if (sg.from) { // alimentat dintr-un aparat desenat pe altă pagină sau mai la stânga
+        var src = sg.from.fi || sg.from.head;
+        s += '<path d="M' + (sg.cx - 4) + ' ' + (yBus - 1) + ' h8 l-4 6 z" fill="#111"/>' + t('din ' + (des[src.id] || ''), sg.cx, yBus - 5, 8.5, { a: 'middle', w: 700 });
+      }
+      draw(sg, yBus);
     });
     var yO = maxY + 6;
     if (first && other.length) {

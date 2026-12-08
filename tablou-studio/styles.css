@@ -169,3 +169,7 @@ select.fld{appearance:auto}
 .frow span{flex:none;width:70px;font-size:12px;color:var(--mut)}
 .frow button{flex:none;min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;color:var(--ink)}
 .frow button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* categoriile se văd întregi: pe rânduri, nu cu derulare laterală */
+#cats{flex-wrap:wrap;overflow:visible}
+#cats button{padding:0 11px}
+@media(max-width:899px){.tray:not(.min){height:44%}.tray.big:not(.min){height:64%}.tray.min{height:auto}}

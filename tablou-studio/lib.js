@@ -245,7 +245,7 @@
   function phaseLoad(proj) {
     var s = { L1: 0, L2: 0, L3: 0 };
     proj.items.forEach(function (it) {
-      if (!isCircuit(it) || it.t === 'pf' || (it.t === 'sfz' && proj.items.some(function (o) { return o.up === it.id; }))) return;
+      if (!isCircuit(it) || it.t === 'pf' || ((it.t === 'sfz' || isMcb(it)) && proj.items.some(function (o) { return o.up === it.id && (o.t === 'fi' || isCircuit(o)); }))) return;
       var c = conductors(it);
       if (it.t === 'mpm') { return; }
       var I = currentOf(it);
@@ -275,30 +275,39 @@
     });
     return map;
   }
-  /* ce poate alimenta un circuit: diferențialele și separatoarele cu fuzibile de plecare */
-  function feeders(proj, it) {
-    return sorted(proj).filter(function (o) { return o.id !== it.id && (o.t === 'fi' || (o.t === 'sfz' && o.p.rol === 'Plecare' && it.t !== 'sfz')); });
+  /* ce poate alimenta un circuit sau un diferențial; un diferențial poate pleca și din alt diferențial, separator de plecare sau siguranță automată */
+  function isOutSw(o) { return o.t === 'sfz' && o.p.rol === 'Plecare'; }
+  function canFeed(o, it) {
+    if (o.id === it.id) return false;
+    if (it.t === 'fi') return o.t === 'fi' || isOutSw(o) || isMcb(o);
+    return isCircuit(it) && (o.t === 'fi' || (isOutSw(o) && it.t !== 'sfz'));
   }
-  /* grupe în ordinea citirii; it.up schimbă alimentarea: '' = după poziție, 'bus' = direct din bară, id = aparatul ales */
+  function feeders(proj, it) {
+    var by = {};
+    proj.items.forEach(function (o) { by[o.id] = o; });
+    var loops = function (o) { // alimentarea aleasă nu are voie să se întoarcă în același aparat
+      var seen = {};
+      while (o && !seen[o.id]) { if (o.id === it.id) return true; seen[o.id] = 1; var n = by[o.up]; o = n && canFeed(n, o) ? n : null; }
+      return false;
+    };
+    return sorted(proj).filter(function (o) { return canFeed(o, it) && !loops(o); });
+  }
+  /* grupe în ordinea citirii; it.up schimbă alimentarea: '' = implicit (circuite: după poziție, diferențiale: din bară), 'bus' = direct din bară, id = aparatul ales.
+     grupa.parent = grupa din care pleacă (null = bara principală), grupa.upfi = primul diferențial din amonte */
   function groups(proj) {
-    var S = sorted(proj), chain = [], gs = [], cur = null, other = [], byHead = {}, moved = [], used = {};
+    var S = sorted(proj), chain = [], gs = [], cur = null, other = [], byHead = {}, moved = [], used = {}, heads = [];
     var up = function (it) {
       if (!it.up) return '';
       if (it.up === 'bus') return 'bus';
       return feeders(proj, it).some(function (o) { return o.id === it.up; }) ? it.up : '';
     };
-    S.forEach(function (it) { if (isCircuit(it)) { var u = up(it); if (u && u !== 'bus') used[u] = 1; } });
-    var fis = {}, posFi = null; // diferențialul din amonte al fiecărui separator de plecare
-    S.forEach(function (it) {
-      if (it.t === 'fi') { fis[it.id] = it; posFi = it; } else if (it.t === 'rcbo' && !up(it)) posFi = null;
-      else if (it.t === 'sfz' && it.p.rol === 'Plecare') fis[it.id] = it.up || posFi;
-    });
-    var upFi = function (it) { var v = fis[it.id]; return !v || v === 'bus' ? null : (typeof v === 'string' ? (fis[v] && fis[v].t === 'fi' ? fis[v] : null) : v); };
+    S.forEach(function (it) { if (isCircuit(it) || it.t === 'fi') { var u = up(it); if (u && u !== 'bus') used[u] = 1; } });
+    var mk = function (g, it, auto) { byHead[it.id] = g; gs.push(g); heads.push({ g: g, u: up(it), auto: auto }); return g; };
     S.forEach(function (it) {
       if (it.t === 'blank') return;
       if (it.t === 'hs' || it.t === 'spd' || (it.t === 'sfz' && it.p.rol === 'General') || (it.t === 'meter' && /energie/.test(it.p['var']))) { chain.push(it); return; }
-      if (it.t === 'fi') { cur = { fi: it, circuits: [] }; byHead[it.id] = cur; gs.push(cur); return; }
-      if (it.t === 'sfz' && used[it.id]) { byHead[it.id] = { fi: null, head: it, upfi: upFi(it), circuits: [] }; gs.push(byHead[it.id]); return; }
+      if (it.t === 'fi') { cur = mk({ fi: it, circuits: [] }, it, null); return; }
+      if (used[it.id] && (isOutSw(it) || isMcb(it))) { mk({ fi: null, head: it, circuits: [] }, it, cur && cur.fi ? cur : null); return; }
       if (isCircuit(it)) {
         if (up(it)) { moved.push(it); return; }
         if (it.t === 'rcbo') { gs.push({ fi: null, own: it, circuits: [it] }); cur = null; return; }
@@ -315,6 +324,14 @@
       if (!bus) { bus = { fi: null, circuits: [] }; gs.push(bus); }
       bus.circuits.push(it);
     });
+    gs.forEach(function (g) { g.parent = null; });
+    heads.forEach(function (h) { h.g.parent = h.u === 'bus' ? null : h.u ? byHead[h.u] || null : h.auto; h.g.fixed = !!h.u; });
+    gs.forEach(function (g) { // fără cicluri: alegerea din listă are prioritate față de poziție
+      var path = [], x = g;
+      while (x && path.indexOf(x) < 0) { path.push(x); x = x.parent; }
+      if (x) { var loop = path.slice(path.indexOf(x)); (loop.filter(function (o) { return !o.fixed; })[0] || loop[0]).parent = null; }
+    });
+    gs.forEach(function (g) { var x = g.parent; while (x && !x.fi) x = x.parent; g.upfi = x ? x.fi : null; });
     return { chain: chain, groups: gs, other: other };
   }
   var QUER = { 2: '1,5', 4: '1,5', 35: '10', 6: '1,5', 10: '1,5', 13: '1,5', 16: '2,5', 20: '2,5', 25: '4', 32: '6', 40: '10', 50: '10', 63: '16' };
@@ -358,12 +375,12 @@
         var short = gr.circuits.filter(function (c) { return isMcb(c) && c.p.In <= 32; });
         if (short.length) add('warn', 'Fără protecție diferențială', 'Siguranțe automate de cel mult 32 A fără diferențial în amonte: ' + short.length + '. Circuitele de prize până la 32 A cer un diferențial de cel mult 30 mA (I7-2011, art. 4.1.5.2.1).');
       }
-      if (gr.upfi) { var mu = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0); if (mu > gr.upfi.p.In) add('warn', 'Diferențial prea mic (' + no + ')', 'O siguranță din aval (' + mu + ' A) este mai mare decât diferențialul (' + gr.upfi.p.In + ' A).'); }
+      if (gr.upfi && !(gr.fi && gr.fi.p.In <= gr.upfi.p.In)) { var mu = gr.circuits.concat(gr.head ? [gr.head] : []).reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0); if (mu > gr.upfi.p.In) add('warn', 'Diferențial prea mic (' + no + ')', 'O siguranță din aval (' + mu + ' A) este mai mare decât diferențialul (' + gr.upfi.p.In + ' A).'); }
       if (gr.fi) {
         var mx = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0);
         if (mx > gr.fi.p.In) add('warn', 'Diferențial prea mic (' + no + ')', 'O siguranță din aval (' + mx + ' A) este mai mare decât diferențialul (' + gr.fi.p.In + ' A). Curentul nominal al diferențialului trebuie corelat cu protecția la supracurent.');
         if (gr.circuits.length > 6) add('info', 'Multe circuite pe un diferențial (' + no + ')', 'Circuite în spatele unui singur diferențial: ' + gr.circuits.length + '. La declanșare cade toată grupa; mai multe diferențiale ajută continuitatea.');
-        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return isMcb(c) && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(polesOf(c)); })) add('info', 'Diferențial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Ca protecție suplimentară la prize se folosește 30 mA. Un curent mai mare are sens doar ca protecție la incendiu sau selectivă în amonte.');
+        if (gr.fi.p.mA > 30 && !(gr.upfi && gr.upfi.p.mA <= 30) && gr.circuits.some(function (c) { return isMcb(c) && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(polesOf(c)); })) add('info', 'Diferențial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Ca protecție suplimentară la prize se folosește 30 mA. Un curent mai mare are sens doar ca protecție la incendiu sau selectivă în amonte.');
       }
     });
     var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;

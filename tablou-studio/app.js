@@ -104,8 +104,8 @@
       h += '<div class="grp">' + (LBL[k] || k) + '</div><div class="opts" data-k="' + k + '">' + vals.map(function (v) { return '<button data-v="' + esc(v) + '" class="' + (String(it.p[k] || f.def[k]) === String(v) ? 'on' : '') + '">' + esc(SQ.nz(v)) + '</button>'; }).join('') + '</div>';
     });
     if (SQ.isSinglePh(it)) h += '<div class="grp">Fază (culoare conductor)</div><div class="opts" data-k="ph">' + ['L1', 'L2', 'L3'].map(function (v, i) { return '<button class="ph' + (i + 1) + (it.ph === v ? ' on' : '') + '" data-v="' + v + '">' + v + ' ' + ['maro', 'negru', 'gri'][i] + '</button>'; }).join('') + '</div>';
-    if (SQ.isCircuit(it)) {
-      var D2 = SQ.designators(P), opts = [['', 'Automat (după poziție)'], ['bus', 'Direct din bară']].concat(SQ.feeders(P, it).map(function (o) { return [o.id, D2[o.id] + ' ' + (o.lab || SQ.spec(o.t, o.p).name)]; }));
+    if (SQ.isCircuit(it) || it.t === 'fi') {
+      var D2 = SQ.designators(P), opts = (it.t === 'fi' ? [['', 'Direct din bară (implicit)']] : [['', 'Automat (după poziție)'], ['bus', 'Direct din bară']]).concat(SQ.feeders(P, it).map(function (o) { return [o.id, D2[o.id] + ' ' + (o.lab || SQ.spec(o.t, o.p).name)]; }));
       h += '<div class="grp">Alimentat din (schema monofilară)</div><select class="fld" id="iUp">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((it.up || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     }
     h += '<div class="grp">Producător / cod (pentru listă și PDF)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="fld" id="iHs" maxlength="24" placeholder="Producător" value="' + esc(it.hs) + '"><input class="fld" id="iBn" maxlength="28" placeholder="Cod produs" value="' + esc(it.bn) + '"></div>';
