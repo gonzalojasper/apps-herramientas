@@ -1,4 +1,4 @@
-/* PDF în browser: pagini SVG -> canvas -> JPEG -> PDF simplu (A4 landscape). Fără librării, fără rețea. */
+/* PDF în browser: pagini SVG -> canvas -> JPEG -> PDF simplu (A4 vedere + portret). Fără librării, fără rețea. */
 (function (G) {
   'use strict';
   function svgToJpeg(svg, w, h) {
@@ -15,17 +15,17 @@
       img.src = url;
     });
   }
-  function build(jpgs, w, h, title) {
+  function build(jpgs, sizes, title) {
     var enc = new TextEncoder(), chunks = [], off = 0, xref = [];
     var push = function (d) { if (typeof d === 'string') d = enc.encode(d); chunks.push(d); off += d.length; };
     var obj = function (n, body) { xref[n] = off; push(n + ' 0 obj\n'); if (typeof body === 'string') push(body); else body.forEach(push); push('\nendobj\n'); };
-    var N = jpgs.length, pw = 842, ph = 595;
+    var N = jpgs.length;
     push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
     var kids = []; for (var i = 0; i < N; i++) kids.push((3 + i * 3) + ' 0 R');
     obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + N + ' >>');
     for (i = 0; i < N; i++) {
-      var pg = 3 + i * 3, ct = pg + 1, im = pg + 2, cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      var pg = 3 + i * 3, ct = pg + 1, im = pg + 2, pw = sizes[i].port ? 595 : 842, ph = sizes[i].port ? 842 : 595, w = sizes[i].w, h = sizes[i].h, cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
       obj(pg, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
       obj(ct, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
       obj(im, ['<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpgs[i].length + ' >>\nstream\n', jpgs[i], '\nendstream']);
@@ -40,11 +40,12 @@
   }
   G.SQPDF = {
     make: function (svgPages, title, onProg) {
-      var out = [], p = Promise.resolve();
+      var out = [], sizes = [], p = Promise.resolve();
       svgPages.forEach(function (s, i) {
-        p = p.then(function () { return svgToJpeg(s, 1754, 1240); }).then(function (u) { out.push(u); if (onProg) onProg(i + 1, svgPages.length); });
+        var vb = s.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), port = !!vb && +vb[2] > +vb[1], w = port ? 1240 : 1754, h = port ? 1754 : 1240;
+        p = p.then(function () { return svgToJpeg(s, w, h); }).then(function (u) { out.push(u); sizes.push({ port: port, w: w, h: h }); if (onProg) onProg(i + 1, svgPages.length); });
       });
-      return p.then(function () { return build(out, 1754, 1240, title); });
+      return p.then(function () { return build(out, sizes, title); });
     }
   };
 })(window);

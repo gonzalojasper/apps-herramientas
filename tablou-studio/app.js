@@ -103,12 +103,13 @@
       if (f.valid && k === 'In') vals = vals.filter(function (v) { return f.valid(Object.assign({}, it.p, { In: v })); });
       h += '<div class="grp">' + (LBL[k] || k) + '</div><div class="opts" data-k="' + k + '">' + vals.map(function (v) { return '<button data-v="' + esc(v) + '" class="' + (String(it.p[k] || f.def[k]) === String(v) ? 'on' : '') + '">' + esc(SQ.nz(v)) + '</button>'; }).join('') + '</div>';
     });
-    if (SQ.isSinglePh(it)) h += '<div class="grp">Fază (culoare conductor)</div><div class="opts" data-k="ph">' + ['L1', 'L2', 'L3'].map(function (v, i) { return '<button class="ph' + (i + 1) + (it.ph === v ? ' on' : '') + '" data-v="' + v + '">' + v + ' ' + ['maro', 'negru', 'gri'][i] + '</button>'; }).join('') + '</div>';
+    if (SQ.isSinglePh(it) && P.meta.racord !== 'monofazat') h += '<div class="grp">Fază (culoare conductor)</div><div class="opts" data-k="ph">' + ['L1', 'L2', 'L3'].map(function (v, i) { return '<button class="ph' + (i + 1) + (it.ph === v ? ' on' : '') + '" data-v="' + v + '">' + v + ' ' + ['maro', 'negru', 'gri'][i] + '</button>'; }).join('') + '</div>';
     if (SQ.isCircuit(it) || it.t === 'fi') {
       var D2 = SQ.designators(P), opts = (it.t === 'fi' ? [['', 'Direct din bară (implicit)']] : [['', 'Automat (după poziție)'], ['bus', 'Direct din bară']]).concat(SQ.feeders(P, it).map(function (o) { return [o.id, D2[o.id] + ' ' + (o.lab || SQ.spec(o.t, o.p).name)]; }));
       h += '<div class="grp">Alimentat din (schema monofilară)</div><select class="fld" id="iUp">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + ((it.up || '') === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
     }
     h += '<div class="grp">Producător / cod (pentru listă și PDF)</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input class="fld" id="iHs" maxlength="24" placeholder="Producător" value="' + esc(it.hs) + '"><input class="fld" id="iBn" maxlength="28" placeholder="Cod produs" value="' + esc(it.bn) + '"></div>';
+    h += '<div class="grp">Preț de listă (lei / buc., fără sau cu TVA, după cum îl folosești)</div><input class="fld" id="iPr" inputmode="decimal" maxlength="12" placeholder="ex.: 45,50" value="' + esc(it.pr == null ? '' : String(it.pr)) + '">';
     el.innerHTML = h;
   }
   function stepOf(it, dir) { var st = SQ.itemW(it) % 1 || it.x % 1 ? 0.5 : 1; return st === 1 && !SQ.fits(P, it.r, it.x + dir, SQ.itemW(it), it.id) ? 0.5 : st; }
@@ -133,7 +134,7 @@
       var id = b.id;
       if (id === 'iClose' || id === 'iOk') { sel = null; renderAll(); }
       else if (id === 'iDel') { commit(function () { P.items = P.items.filter(function (o) { return o.id !== it.id; }); sel = null; }); }
-      else if (id === 'iDup') { var w2 = SQ.itemW(it), pos = SQ.fits(P, it.r, it.x + w2, w2) ? { r: it.r, x: it.x + w2 } : SQ.firstFree(P, w2, it.r); if (!pos) { toast('Nu mai e loc liber.'); return; } commit(function () { var n = SQ.addItem(P, it.t, it.p, pos.r, pos.x); n.ph = it.ph; n.lab = it.lab; n.hs = it.hs; n.bn = it.bn; n.up = it.up; sel = n.id; }); }
+      else if (id === 'iDup') { var w2 = SQ.itemW(it), pos = SQ.fits(P, it.r, it.x + w2, w2) ? { r: it.r, x: it.x + w2 } : SQ.firstFree(P, w2, it.r); if (!pos) { toast('Nu mai e loc liber.'); return; } commit(function () { var n = SQ.addItem(P, it.t, it.p, pos.r, pos.x); n.ph = it.ph; n.lab = it.lab; n.hs = it.hs; n.bn = it.bn; n.pr = it.pr; n.up = it.up; sel = n.id; }); }
       else if (id === 'iL') moveItem(it, it.r, it.x - stepOf(it, -1));
       else if (id === 'iRr') moveItem(it, it.r, it.x + stepOf(it, 1));
       else if (id === 'iU') moveItem(it, it.r - 1, it.x);
@@ -142,7 +143,7 @@
     el.addEventListener('change', function (e) { var it = sel && byId(sel); if (it && e.target.id === 'iUp') commit(function () { it.up = e.target.value; }); });
     el.addEventListener('input', function (e) {
       var it = sel && byId(sel); if (!it) return;
-      if (e.target.id === 'iLab') it.lab = e.target.value; else if (e.target.id === 'iHs') it.hs = e.target.value; else if (e.target.id === 'iBn') it.bn = e.target.value; else return;
+      if (e.target.id === 'iLab') it.lab = e.target.value; else if (e.target.id === 'iHs') it.hs = e.target.value; else if (e.target.id === 'iBn') it.bn = e.target.value; else if (e.target.id === 'iPr') it.pr = e.target.value; else return;
       clearTimeout(inspEvents.t); inspEvents.t = setTimeout(function () { hist.push(snap()); save(); renderCanvas(); renderHead(); if (view !== 'schrank') renderView(); }, 350);
     });
   }
@@ -257,7 +258,7 @@
     h += '<div class="box"><h3>Ocupare</h3><div class="meter"><i style="width:' + u.pct + '%"></i></div><p style="margin:6px 0 0"><b>' + SQ.nz(u.used) + '</b> din ' + nr(u.cap, 'modul', 'module') + ' ocupate (' + u.pct + ' %), <b>' + SQ.nz(u.free) + '</b> libere · ' + nr(P.items.length, 'aparat', 'aparate') + '</p></div>';
     h += '<div class="box"><h3>Încărcare pe faze</h3><p class="mut" style="margin:0 0 6px;font-size:13px">Suma curenților nominali ai circuitelor monofazate (nu este calcul de sarcină).</p>' + [['L1', '#7A4A21'], ['L2', '#1A1A1A'], ['L3', '#8E939B']].map(function (a) { return '<div class="ph"><span style="color:' + a[1] + '">' + a[0] + '</span><div class="meter" style="--c:' + a[1] + '"><i style="width:' + (pl[a[0]] / mx * 100) + '%"></i></div><span>' + pl[a[0]] + ' A</span></div>'; }).join('') + '</div>';
     h += '<div class="box"><h3>Observații</h3>' + ch.map(function (c) { return '<div class="chk ' + (c.lvl === 'warn' ? 'warn' : c.lvl === 'ok' ? 'ok' : '') + '"><div><b>' + esc(c.t) + '</b>' + esc(c.d) + '</div></div>'; }).join('') + '<p class="mut" style="font-size:12.5px">Observațiile sunt o verificare de coerență a datelor introduse. Nu înlocuiesc dimensionarea sau verificarea făcută de un electrician autorizat.</p></div>';
-    h += '<div class="box"><h3>Listă de materiale (' + nr(bom.reduce(function (a, r) { return a + r.n; }, 0), 'piesă', 'piese') + ')</h3>' + (bom.length ? '<table><thead><tr><th>Poz.</th><th>Cant.</th><th>Denumire</th></tr></thead><tbody>' + bom.map(function (r) { return '<tr><td class="n">' + r.pos + '</td><td class="n">' + r.n + '×</td><td><b>' + esc(r.name) + '</b><small>' + esc(r.data) + (r.hs || r.bn ? '<br>' + esc((r.hs + ' ' + r.bn).trim()) : '') + '</small></td></tr>'; }).join('') + '</tbody></table>' : '<p class="mut">Încă niciun aparat.</p>') + '</div>';
+    h += '<div class="box"><h3>Listă de materiale (' + nr(bom.reduce(function (a, r) { return a + r.n; }, 0), 'piesă', 'piese') + ')</h3>' + (bom.length ? '<table><thead><tr><th>Poz.</th><th>Cant.</th><th>Denumire</th><th>Preț listă</th></tr></thead><tbody>' + bom.map(function (r) { return '<tr><td class="n">' + r.pos + '</td><td class="n">' + r.n + '×</td><td><b>' + esc(r.name) + '</b><small>' + esc(r.data) + (r.hs || r.bn ? '<br>' + esc((r.hs + ' ' + r.bn).trim()) : '') + '</small></td><td class="n">' + (r.pr == null ? '–' : esc(SQ.fmtPrice(r.pr)) + '<small>' + esc(SQ.fmtPrice(r.pr * r.n)) + ' total</small>') + '</td></tr>'; }).join('') + (bom.some(function (r) { return r.pr != null; }) ? '<tr><td colspan="3"><b>TOTAL preț de listă (lei)</b></td><td class="n"><b>' + esc(SQ.fmtPrice(bom.reduce(function (a, r) { return a + (r.pr == null ? 0 : r.pr * r.n); }, 0))) + '</b></td></tr>' : '') + '</tbody></table>' : '<p class="mut">Încă niciun aparat.</p>') + '</div>';
     h += '<div class="row2"><button class="btn pri" id="lPdf">Exportă PDF</button><button class="btn dark" id="lWa">Trimite pe WhatsApp</button></div>';
     h += '<div class="note"><b>Atenție:</b> Tablou Studio este un ajutor de proiectare și documentare și nu înlocuiește electricianul autorizat. Lucrările la instalații, dimensionarea conform I7-2011, verificarea și recepția revin specialiștilor. Lățimile în module și datele sunt valori tipice: verifică fișa tehnică înainte de cumpărare.</div>';
     $('#liste').innerHTML = h;
@@ -367,6 +368,7 @@
     h += '<div class="two"><div><label>Client</label><input class="fld" id="mK" maxlength="40" value="' + esc(m.kunde) + '"></div><div><label>Întocmit de</label><input class="fld" id="mB" maxlength="40" value="' + esc(m.bearbeiter) + '"></div></div>';
     h += '<label>Adresă</label><input class="fld" id="mA" maxlength="60" value="' + esc(m.adresse) + '">';
     h += '<div class="two"><div><label>Schemă de legare la pământ</label><select class="fld" id="mN">' + ['TN-C-S (400/230 V)', 'TN-S (400/230 V)', 'TT (400/230 V)', 'TN-C (400/230 V)'].map(function (n) { return '<option' + (n === m.netz ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div><div><label>Data</label><input class="fld" type="date" id="mD" value="' + esc(m.datum) + '"></div></div>';
+    h += '<label>Tip de racord (alimentare)</label><select class="fld" id="mC"><option value="trifazat"' + (m.racord !== 'monofazat' ? ' selected' : '') + '>TRIFAZAT (L1, L2, L3, N, PE)</option><option value="monofazat"' + (m.racord === 'monofazat' ? ' selected' : '') + '>MONOFAZAT (L1, N, PE)</option></select>';
     h += '<div class="two"><div><label>Rânduri</label><select class="fld" id="mR">' + [1, 2, 3, 4, 5].map(function (n) { return '<option' + (n === P.rails ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div><div><label>Module pe rând</label><select class="fld" id="mT">' + [12, 18, 24, 36].map(function (n) { return '<option' + (n === P.te ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></div></div>';
     h += '<div class="row2" style="margin-top:14px"><button class="btn pri" id="mOk">Salvează</button><button class="btn" id="mDup">Duplică</button><button class="btn bad" id="mDel">Șterge</button></div>';
     openModal(h, function (sh) {
@@ -376,7 +378,7 @@
           var nrw = +$('#mR').value, nt = +$('#mT').value;
           var bad = P.items.some(function (i) { return i.r >= nrw || i.x + SQ.itemW(i) > nt; });
           if (bad) { toast('Unele aparate ies din noua dimensiune. Mută-le întâi.'); return; }
-          commit(function () { P.meta = { objekt: $('#mO').value.trim() || 'Proiect', kunde: $('#mK').value.trim(), bearbeiter: $('#mB').value.trim(), adresse: $('#mA').value.trim(), netz: $('#mN').value, datum: $('#mD').value }; P.rails = nrw; P.te = nt; zoom = 0; });
+          commit(function () { P.meta = { objekt: $('#mO').value.trim() || 'Proiect', kunde: $('#mK').value.trim(), bearbeiter: $('#mB').value.trim(), adresse: $('#mA').value.trim(), netz: $('#mN').value, racord: $('#mC').value, datum: $('#mD').value }; if (P.meta.racord === 'monofazat') P.items.forEach(function (i) { i.ph = 'L1'; }); P.rails = nrw; P.te = nt; zoom = 0; });
           closeModal();
         } else if (b.id === 'mDup') { var c = JSON.parse(JSON.stringify(P)); c.id = 'p' + Date.now().toString(36); c.meta.objekt += ' (copie)'; c.updated = Date.now(); setP(c); hist = []; redo = []; sel = null; save(); closeModal(); renderAll(); toast('Proiect duplicat.'); }
         else if (b.id === 'mDel') {

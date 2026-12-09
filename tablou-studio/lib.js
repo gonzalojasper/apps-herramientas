@@ -122,6 +122,13 @@
       name: function (p) { return 'Clemă de distribuție ' + p['var'].replace('Fază', 'fază').replace('Nul', 'nul') + ' ' + p.sec; },
       short: function (p) { return /Nul/.test(p['var']) ? 'N' : /PE/.test(p['var']) ? 'PE' : p['var'].split(' ')[1]; },
       data: function (p) { return 'Clemă de distribuție pe un modul, ' + p['var'] + ', intrare până la ' + p.sec; } },
+    clr: { cat: 'klemmen', label: 'Clemă pe șir (½ modul): fază, nul, PE', des: 'X', kind: 'clamp',
+      opts: { var: ['Fază L3 gri', 'Fază L1 maro', 'Fază L2 negru', 'Nul albastru', 'PE verde-galben'], sec: ['2,5 mm²', '4 mm²', '6 mm²', '10 mm²', '16 mm²'] },
+      def: { 'var': 'Fază L3 gri', sec: '6 mm²' },
+      w: function () { return 0.5; },
+      name: function (p) { return 'Clemă pe șir ' + p['var'].replace('Fază', 'fază').replace('Nul', 'nul') + ' ' + p.sec; },
+      short: function (p) { return /Nul/.test(p['var']) ? 'N' : /PE/.test(p['var']) ? 'PE' : p['var'].split(' ')[1]; },
+      data: function (p) { return 'Clemă pe șină DIN, ½ modul (aprox. 8,2 mm), ' + p['var'] + ', secțiune până la ' + p.sec + ' (tip UT 6 / echivalent); util la conectarea motoarelor'; } },
     lamp: { cat: 'klemmen', label: 'Lămpi / butoane', des: 'H', kind: 'lamp',
       opts: { var: ['Lampă de semnalizare', 'Buton'], color: ['verde', 'roșu', 'galben', 'alb', 'albastru'] }, def: { 'var': 'Lampă de semnalizare', color: 'verde' },
       w: function () { return 1; },
@@ -202,7 +209,7 @@
   function conductors(it) {
     var t = it.t, p = it.p, ph = it.ph || 'L1';
     var pl = p.poles || (FAM[t].fix && FAM[t].fix.poles) || '';
-    if (t === 'clm') return /L1/.test(p['var']) ? ['L1'] : /L2/.test(p['var']) ? ['L2'] : /L3/.test(p['var']) ? ['L3'] : /Nul/.test(p['var']) ? ['N'] : ['PE'];
+    if (t === 'clm' || t === 'clr') return /L1/.test(p['var']) ? ['L1'] : /L2/.test(p['var']) ? ['L2'] : /L3/.test(p['var']) ? ['L3'] : /Nul/.test(p['var']) ? ['N'] : ['PE'];
     if (t === 'mon') return /^Mono/.test(p['var']) ? [ph, 'N'] : ['L1', 'L2', 'L3'];
     if (t === 'pf') return /2 module|2 poli/.test(p['var']) ? [ph, 'N'] : [ph];
     if (t === 'mpm' || t === 'sch' && p['var'] === 'Contactor de forță 3P') return ['L1', 'L2', 'L3'];
@@ -221,14 +228,14 @@
   function isMcb(it) { return it.t === 'ls' || it.t === 'lsn'; }
   function isCircuit(it) { return isMcb(it) || it.t === 'rcbo' || it.t === 'mpm' || it.t === 'psu' || it.t === 'pf' || (it.t === 'sfz' && it.p.rol === 'Plecare'); }
   function polesOf(it) { return it.p.poles || (FAM[it.t].fix && FAM[it.t].fix.poles) || ''; }
-  function isSinglePh(it) { var c = conductors(it); return c.length >= 1 && c.length <= 2 && c[0] !== 'N' && c[0] !== 'PE' && it.t !== 'mpm' && it.t !== 'clm'; }
+  function isSinglePh(it) { var c = conductors(it); return c.length >= 1 && c.length <= 2 && c[0] !== 'N' && c[0] !== 'PE' && it.t !== 'mpm' && it.t !== 'clm' && it.t !== 'clr'; }
 
   /* ---------- Model ---------- */
   var uid = 0;
   function newId() { uid++; return 'i' + Date.now().toString(36) + uid; }
   function newProject(opt) {
     opt = opt || {};
-    return { v: 1, id: 'p' + Date.now().toString(36), meta: { kunde: '', objekt: 'Proiect nou', adresse: '', bearbeiter: '', netz: 'TN-C-S (400/230 V)', datum: new Date().toISOString().slice(0, 10) },
+    return { v: 1, id: 'p' + Date.now().toString(36), meta: { kunde: '', objekt: 'Proiect nou', adresse: '', bearbeiter: '', netz: 'TN-C-S (400/230 V)', racord: 'trifazat', datum: new Date().toISOString().slice(0, 10) },
       rails: opt.rails || 2, te: opt.te || 24, items: [] };
   }
   function sorted(proj) { return proj.items.slice().sort(function (a, b) { return a.r - b.r || a.x - b.x; }); }
@@ -255,6 +262,7 @@
     return s;
   }
   function autoPhase(proj) {
+    if (proj.meta && proj.meta.racord === 'monofazat') return 'L1';
     var s = phaseLoad(proj), best = 'L1';
     ['L1', 'L2', 'L3'].forEach(function (k) { if (s[k] < s[best]) best = k; });
     return best;
@@ -345,12 +353,15 @@
   }
 
   /* ---------- Listă de materiale ---------- */
+  function parsePrice(v) { if (v == null || v === '') return null; var x = parseFloat(String(v).replace(/\s/g, '').replace(',', '.')); return isFinite(x) && x >= 0 ? Math.round(x * 100) / 100 : null; }
+  function fmtPrice(x) { if (x == null) return ''; var p = x.toFixed(2).split('.'); return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; }
   function bom(proj) {
     var rows = {}, order = [];
     sorted(proj).forEach(function (it) {
       var sp = spec(it.t, it.p);
-      var key = it.t + '|' + sp.name + '|' + (it.bn || '') + '|' + (it.hs || '');
-      if (!rows[key]) { rows[key] = { n: 0, name: sp.name, data: sp.data, bn: it.bn || '', hs: it.hs || '', te: sp.w, t: it.t }; order.push(key); }
+      var pr = parsePrice(it.pr);
+      var key = it.t + '|' + sp.name + '|' + (it.bn || '') + '|' + (it.hs || '') + '|' + (pr == null ? '' : pr);
+      if (!rows[key]) { rows[key] = { n: 0, name: sp.name, data: sp.data, bn: it.bn || '', hs: it.hs || '', te: sp.w, t: it.t, pr: pr }; order.push(key); }
       rows[key].n++;
     });
     return order.map(function (k, i) { var r = rows[k]; r.pos = i + 1; return r; });
@@ -385,6 +396,10 @@
     });
     var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;
     if (hsI) proj.items.forEach(function (it) { if (isMcb(it) && it.p.In > hsI) add('warn', 'Siguranță mai mare decât separatorul', it.p.ch + it.p.In + ' depășește separatorul general de ' + hsI + ' A.'); });
+    if (proj.meta && proj.meta.racord === 'monofazat') {
+      var tri = proj.items.filter(function (it) { var c = conductors(it); return c.indexOf('L2') >= 0 || c.indexOf('L3') >= 0; });
+      if (tri.length) add('warn', 'Racord monofazat cu aparate trifazate', 'Proiectul este setat pe racord MONOFAZAT (L1, N, PE), dar sunt ' + tri.length + ' aparate trifazate. Fie schimbi racordul pe trifazat, fie înlocuiești aparatele cu variante monofazate.');
+    }
     var s = phaseLoad(proj), vals = [s.L1, s.L2, s.L3], mx2 = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
     if (mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Faze încărcate inegal', 'Suma curenților nominali: L1 ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + ' A. Repartizează echilibrat circuitele monofazate pe L1/L2/L3 (se alege la fiecare aparat).');
     if (u.cap && u.free / u.cap < 0.2) add('warn', 'Rezervă de spațiu mică', 'Module libere: ' + nz(u.free) + ' din ' + u.cap + ' (' + Math.round(u.free / u.cap * 100) + ' %). Recomandare practică: circa 20 % rezervă.');
@@ -423,7 +438,7 @@
   }
 
   G.SQ = { TE: TE, FAM: FAM, CATS: CATS, POLTXT: POLTXT, spec: spec, search: search, allVariants: allVariants,
-    conductors: conductors, isCircuit: isCircuit, isMcb: isMcb, polesOf: polesOf, feeders: feeders, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
+    conductors: conductors, isCircuit: isCircuit, isMcb: isMcb, polesOf: polesOf, feeders: feeders, parsePrice: parsePrice, fmtPrice: fmtPrice, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
     addItem: addItem, designators: designators, groups: groups, cable: cable, bom: bom, usage: usage, checks: checks, phaseLoad: phaseLoad,
     autoPhase: autoPhase, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };
 })(window);

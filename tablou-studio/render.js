@@ -30,7 +30,7 @@
       var c = cond[i];
       if (c === 'PE') continue;
       g += '<line x1="' + cx(i) + '" y1="' + (y + 2) + '" x2="' + cx(i) + '" y2="' + (mid + 6) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
-      if (SQ.isCircuit(it) || it.t === 'sfz' || it.t === 'clm' || it.t === 'mon' || it.t === 'lamp' || it.t === 'rel' || it.t === 'sch' || it.t === 'mpm') g += '<line x1="' + cx(i) + '" y1="' + (bot - 6) + '" x2="' + cx(i) + '" y2="' + (bot + G_.ZB - 1) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
+      if (SQ.isCircuit(it) || it.t === 'sfz' || kind === 'clamp' || it.t === 'mon' || it.t === 'lamp' || it.t === 'rel' || it.t === 'sch' || it.t === 'mpm') g += '<line x1="' + cx(i) + '" y1="' + (bot - 6) + '" x2="' + cx(i) + '" y2="' + (bot + G_.ZB - 1) + '" stroke="' + WC[c] + '" stroke-width="3.4" stroke-linecap="round"/>';
     }
     var fillMap = { breaker: '#F1F3F5', rcd: '#EEF2F7', rcbo: '#EEF2F7', switch: '#EDE6D6', spd: '#DDE5EA', mpm: '#2C323A', contactor: '#3A4048', relay: '#D9DDE2', psu: '#2E343C', plc: '#46506A', meter: '#F4F4F2', term: '#CDD2D8', lamp: '#F1F3F5', blank: '#D3D8DD', fswitch: '#E9EAEC', fholder: '#F1F3F5', clamp: '#CDD2D8' };
     var dark = /mpm|contactor|psu|plc/.test(kind);
@@ -73,8 +73,10 @@
     } else if (kind === 'clamp') {
       var cc = WC[cond[0]];
       g += '<rect x="' + (bx + 1) + '" y="' + (mid + 2) + '" width="' + (bw - 2) + '" height="86" rx="3" fill="#E9EAE6" stroke="#8A939E" stroke-width=".5"/><rect x="' + (bx + 2.4) + '" y="' + (mid + 14) + '" width="' + (bw - 4.8) + '" height="62" rx="1.5" fill="' + cc + '"/>';
-      [22, 35, 55, 68].forEach(function (dy) { [-1, 1].forEach(function (k) { g += '<circle cx="' + (cxm + k * 3) + '" cy="' + (mid + dy) + '" r="2.7" fill="#D5E3EC" stroke="#5E6772" stroke-width=".4"/><path d="M' + (cxm + k * 3 - 1.4) + ' ' + (mid + dy) + 'h2.8M' + (cxm + k * 3) + ' ' + (mid + dy - 1.4) + 'v2.8" stroke="#5E6772" stroke-width=".6"/>'; }); });
-      g += '<rect x="' + (bx + 4) + '" y="' + (mid + 41) + '" width="' + (bw - 8) + '" height="8" rx="1" fill="#fff"/>' + txt(sp.short, cxm, mid + 47, 4.6, '#1B2028', 800);
+      var nar = bw < 12, sr = nar ? 2.3 : 2.7;
+      [22, 35, 55, 68].forEach(function (dy) { (nar ? [0] : [-1, 1]).forEach(function (k) { g += '<circle cx="' + (cxm + k * 3) + '" cy="' + (mid + dy) + '" r="' + sr + '" fill="#D5E3EC" stroke="#5E6772" stroke-width=".4"/><path d="M' + (cxm + k * 3 - 1.4) + ' ' + (mid + dy) + 'h2.8M' + (cxm + k * 3) + ' ' + (mid + dy - 1.4) + 'v2.8" stroke="#5E6772" stroke-width=".6"/>'; }); });
+      if (!nar) g += '<rect x="' + (bx + 4) + '" y="' + (mid + 41) + '" width="' + (bw - 8) + '" height="8" rx="1" fill="#fff"/>' + txt(sp.short, cxm, mid + 47, 4.6, '#1B2028', 800);
+      else g += '<text transform="translate(' + (cxm + 1.3) + ',' + (mid + 58) + ') rotate(-90)" font-size="4.2" font-family="' + FONT + '" font-weight="800" fill="#fff">' + esc(sp.short) + '</text>';
     } else if (kind === 'spd') {
       g += txt('SPD', cxm, mid + 26, 5.4, '#16324A');
       for (i = 0; i < Math.max(1, Math.round(w / 1)); i++) { var ww = bw / Math.max(1, w); g += '<rect x="' + (bx + i * ww + 3) + '" y="' + (mid + 36) + '" width="' + (ww - 6) + '" height="12" rx="1.2" fill="#22A055"/>'; }
@@ -114,12 +116,13 @@
     // etichetă
     var ly = bot + G_.ZB, d = des || '';
     g += '<rect x="' + (x + 0.9) + '" y="' + (ly + 1) + '" width="' + (w * TE - 1.8) + '" height="' + (G_.ZL - 2) + '" rx="1" fill="#FFFFFF" stroke="#C0C7CF" stroke-width=".5"/>';
-    if (d) g += txt(d, cxm, ly + 6.2, w < 1 ? 2.4 : 3.6, '#1B2028', 700);
+    var big = G_.ZL > 40;
+    if (d) g += txt(d, cxm, ly + (big ? 8 : 6.2), w < 1 ? (big ? 3.2 : 2.4) : (big ? 5 : 3.6), '#1B2028', 700);
     var lab = it.lab || '';
     if (lab) {
-      if (w >= 3) g += txt(lab.slice(0, Math.floor(w * TE / 2.0)), cxm, ly + 14, 3.1, '#333', 500);
+      if (w >= 3) { var fsh = big ? 4.6 : 3.1; g += txt(lab.slice(0, Math.floor(w * TE / (fsh * 0.66))), cxm, ly + (big ? 17 : 14), fsh, '#333', 500); }
       else {
-        var av = 22.5, vl = lab.length > 22 ? lab.slice(0, 21) + '…' : lab, fs = Math.min(3.3, av / (vl.length * 0.52));
+        var av = G_.ZL - 11.5, mxl = big ? 34 : 22, vl = lab.length > mxl ? lab.slice(0, mxl - 1) + '…' : lab, fs = Math.min(big ? 5.2 : 3.3, av / (vl.length * 0.52));
         g += '<text transform="translate(' + (cxm + 1.1) + ',' + (ly + G_.ZL - 3.2) + ') rotate(-90)" font-size="' + fs.toFixed(2) + '" font-family="' + FONT + '" fill="#333" font-weight="500"' + (vl.length * 0.5 * fs > av - 0.5 ? ' textLength="' + av + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(vl) + '</text>';
       }
     }
@@ -128,7 +131,7 @@
 
   function cabinetSVG(proj, o) {
     o = o || {};
-    var D = dims(proj), des = SQ.designators(proj), s = '';
+    var D = dims(proj), des = o.des || SQ.designators(proj), s = '';
     s += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + D.W + ' ' + D.H + '" width="' + (o.w || D.W * (o.zoom || 1.4)) + '" height="' + (o.h || D.H * (o.zoom || 1.4)) + '" font-family="' + FONT + '" class="cab">' + defs();
     s += '<rect x="1" y="1" width="' + (D.W - 2) + '" height="' + (D.H - 2) + '" rx="8" fill="#F6F7F4" stroke="#AEB6BF" stroke-width="1.6"/>';
     s += '<rect x="8" y="8" width="' + (D.W - 16) + '" height="' + (D.H - 16) + '" rx="5" fill="#E6E9EC" stroke="#CDD3D9" stroke-width="1"/>';
@@ -236,7 +239,7 @@
     var busEnd = centers.length ? centers[centers.length - 1] : x0;
     s += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x0 + '" y2="' + yBus + '" stroke="#111" stroke-width="1.4"/>';
     s += '<line x1="' + x0 + '" y1="' + yBus + '" x2="' + busEnd + '" y2="' + yBus + '" stroke="#111" stroke-width="3"/>';
-    s += t('L1 L2 L3 N PE', x0 + 6, yBus - 5, 7.5, { c: '#555' });
+    s += t(proj.meta.racord === 'monofazat' ? 'L1 N PE' : 'L1 L2 L3 N PE', x0 + 6, yBus - 5, 8.5, { c: '#555' });
     var maxY = yBus + 120;
     var draw = function (sg, yIn) {
       var gr = sg.g, yLoc;
@@ -275,12 +278,12 @@
         var yt = yLoc + 82;
         s += t(des[c.id] || '', cx, yt, 9, { a: 'middle', w: 700 });
         s += t(c.t === 'mpm' ? c.p.rng + ' A' : c.t === 'psu' ? SQ.nz(c.p.A) + ' A' : c.t === 'pf' || c.t === 'sfz' ? 'fuzibil ' + c.p.In + ' A' : (c.t === 'rcbo' ? c.p.ch + c.p.In + ' / ' + c.p.mA + 'mA' : c.p.ch + c.p.In), cx, yt + 10, 8.5, { a: 'middle', w: 700 });
-        s += t(c.t === 'mpm' ? '3P' : SQ.polesOf(c), cx, yt + 20, 7.5, { a: 'middle', c: '#555' });
-        s += t(SQ.cable(c), cx, yt + 31, 7, { a: 'middle', c: '#333' });
+        s += t(c.t === 'mpm' ? '3P' : SQ.polesOf(c), cx, yt + 20, 8.5, { a: 'middle', c: '#555' });
+        s += t(SQ.cable(c), cx, yt + 31, 8, { a: 'middle', c: '#333' });
         var ph = SQ.conductors(c).filter(function (x) { return /^L\d$/.test(x); });
         s += t(ph.length === 3 ? 'L1 L2 L3' : ph[0] || '', cx, yt + 41, 7.5, { a: 'middle', c: ph.length === 1 ? (ph[0] === 'L3' ? '#5F6670' : WC[ph[0]]) : '#555', w: 700 });
-        if (c.lab) s += t(c.lab.slice(0, 26), cx + 3, yt + 52, 8, { rot: 90 });
-        maxY = Math.max(maxY, yt + 52 + Math.min(c.lab.length, 26) * 4.3 + 8);
+        if (c.lab) s += t(c.lab.slice(0, 32), cx + 3.5, yt + 52, 10, { rot: 90, w: 600 });
+        maxY = Math.max(maxY, yt + 52 + Math.min(c.lab.length, 32) * 5.4 + 8);
       });
       sg.kids.forEach(function (k) { draw(k, yLoc); });
       if (!sg.c.length && !sg.kids.length) maxY = Math.max(maxY, yLoc + 40);
@@ -308,57 +311,101 @@
 
   /* ---------- pagini PDF (A4 landscape, 297 x 210 mm) ---------- */
   var PW = 297, PH = 210;
-  function frame(proj, n, N, title) {
-    var m = proj.meta, s = '';
-    s += '<rect width="' + PW + '" height="' + PH + '" fill="#fff"/><rect x="8" y="8" width="281" height="194" fill="none" stroke="#111" stroke-width=".6"/>';
-    var bx = 189, by = 178, bw = 100, bh = 24;
+  function frame(proj, n, N, title, port) {
+    var m = proj.meta, s = '', fw = port ? PH : PW, fh = port ? PW : PH;
+    s += '<rect width="' + fw + '" height="' + fh + '" fill="#fff"/><rect x="8" y="8" width="' + (fw - 16) + '" height="' + (fh - 16) + '" fill="none" stroke="#111" stroke-width=".6"/>';
+    var bx = fw - 108, by = fh - 32, bw = 100, bh = 24;
     s += '<g stroke="#111" stroke-width=".35"><rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" fill="#fff"/><line x1="' + bx + '" y1="' + (by + 8) + '" x2="' + (bx + bw) + '" y2="' + (by + 8) + '"/><line x1="' + bx + '" y1="' + (by + 16) + '" x2="' + (bx + bw) + '" y2="' + (by + 16) + '"/><line x1="' + (bx + 50) + '" y1="' + by + '" x2="' + (bx + 50) + '" y2="' + (by + 24) + '"/></g>';
     var cell = function (lb, v, x, y) { return '<text x="' + (x + 1.2) + '" y="' + (y + 2.6) + '" font-size="2" font-family="' + FONT + '" fill="#777">' + esc(lb) + '</text><text x="' + (x + 1.2) + '" y="' + (y + 6.4) + '" font-size="3.1" font-family="' + FONT + '" font-weight="700" fill="#111">' + esc(String(v).slice(0, 30)) + '</text>'; };
     s += cell('CLIENT', m.kunde || '–', bx, by) + cell('OBIECTIV', m.objekt || '–', bx + 50, by) + cell('PAGINĂ', title, bx, by + 8) + cell('ADRESĂ', m.adresse || '–', bx + 50, by + 8) + cell('DATA · ÎNTOCMIT DE', (m.datum || '') + ' · ' + (m.bearbeiter || '–'), bx, by + 16) + cell('PLANȘA', n + ' / ' + N, bx + 50, by + 16);
-    s += '<text x="12" y="199" font-size="2.6" font-family="' + FONT + '" fill="#555">Tablou Studio · Ajutor de proiectare, nu înlocuiește electricianul autorizat. Lucrările la instalații se fac doar de personal autorizat.</text>';
+    s += '<text x="12" y="' + (fh - 11) + '" font-size="2.6" font-family="' + FONT + '" fill="#555">' + (port ? 'Tablou Studio · Ajutor de proiectare, nu înlocuiește electricianul autorizat.' : 'Tablou Studio · Ajutor de proiectare, nu înlocuiește electricianul autorizat. Lucrările la instalații se fac doar de personal autorizat.') + '</text>';
     return s;
   }
-  function wrap(s) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PW + ' ' + PH + '" width="1754" height="1240">' + s + '</svg>'; }
+  function wrap(s, port) { return port ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PH + ' ' + PW + '" width="1240" height="1754">' + s + '</svg>' : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + PW + ' ' + PH + '" width="1754" height="1240">' + s + '</svg>'; }
   function inner(svgStr, x, y, w, h) { // inserează un SVG (cu viewBox) la scară
     var m = svgStr.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
     return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="0 0 ' + m[1] + ' ' + m[2] + '" preserveAspectRatio="xMidYMid meet">' + svgStr.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>';
   }
   function pdfPages(proj) {
     var pages = [], u = SQ.usage(proj), bom = SQ.bom(proj), ch = SQ.checks(proj), m = proj.meta;
-    var P = sldPages(proj, 9);
-    var bomPer = 17, bomN = Math.max(1, Math.ceil(bom.length / bomPer));
-    var N = 2 + P.pages.length + bomN + 1;
+    var P = sldPages(proj, 5), desAll = SQ.designators(proj);
+    var bomPer = 15, bomN = Math.max(1, Math.ceil(bom.length / bomPer));
+    var circs = SQ.sorted(proj).filter(function (it) { return SQ.isCircuit(it); }), circPer = 30, circN = Math.max(1, Math.ceil(circs.length / circPer));
+    var oth = P.other, othN = oth.length ? Math.ceil(oth.length / 30) : 0;
+    var N = 1 + proj.rails + P.pages.length + circN + othN + bomN + 1, pn = 1;
+    var RACORD = m.racord === 'monofazat' ? 'MONOFAZAT (L1, N, PE)' : 'TRIFAZAT (L1, L2, L3, N, PE)';
     var T = function (s, x, y, fs, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" font-size="' + fs + '" font-family="' + FONT + '" font-weight="' + (o.w || 400) + '" fill="' + (o.c || '#111') + '" text-anchor="' + (o.a || 'start') + '">' + esc(s) + '</text>'; };
     // 1 copertă
     var s = frame(proj, 1, N, 'Copertă');
     s += '<rect x="8" y="8" width="281" height="52" fill="#10151C"/>' + T('TABLOU STUDIO', 16, 24, 4.2, { c: '#E8590C', w: 700 }) + T(m.objekt || 'Proiect', 16, 40, 11, { c: '#fff', w: 700 }) + T('Documentația tabloului electric', 16, 52, 4.4, { c: '#C9D1DA' });
-    var kv = [['Client', m.kunde || '–'], ['Adresă', m.adresse || '–'], ['Schema de legare la pământ', m.netz], ['Data', m.datum], ['Întocmit de', m.bearbeiter || '–'], ['Șine DIN', proj.rails + ' × ' + proj.te + ' module'], ['Ocupare', SQ.nz(u.used) + ' / ' + u.cap + ' module (' + u.pct + ' %)'], ['Aparate', proj.items.length + ' buc.']];
-    kv.forEach(function (a, i) { s += T(a[0].toUpperCase(), 16, 74 + i * 14, 2.6, { c: '#777' }) + T(a[1], 16, 80 + i * 14, 4.2, { w: 700 }); });
+    var kv = [['Client', m.kunde || '–'], ['Adresă', m.adresse || '–'], ['Schema de legare la pământ', m.netz], ['Tip de racord', RACORD], ['Data', m.datum], ['Întocmit de', m.bearbeiter || '–'], ['Șine DIN', proj.rails + ' × ' + proj.te + ' module'], ['Ocupare', SQ.nz(u.used) + ' / ' + u.cap + ' module (' + u.pct + ' %)'], ['Aparate', proj.items.length + ' buc.']];
+    kv.forEach(function (a, i) { s += T(a[0].toUpperCase(), 16, 68 + i * 11, 2.6, { c: '#777' }) + T(a[1], 16, 73.5 + i * 11, 4.2, { w: 700 }); });
     s += inner(cabinetSVG(proj, { zoom: 1 }), 120, 66, 164, 108);
-    s += '<rect x="16" y="168" width="94" height="22" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Atenție', 19, 174, 3, { w: 700, c: '#B33F00' }) + T('Ajutor de proiectare și documentare. Nu înlocuiește', 19, 179, 2.6) + T('electricianul autorizat, calculul conform I7-2011', 19, 183, 2.6) + T('și nici verificarea sau recepția instalației.', 19, 187, 2.6);
+    s += '<rect x="16" y="172" width="94" height="22" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Atenție', 19, 177.5, 3, { w: 700, c: '#B33F00' }) + T('Ajutor de proiectare și documentare. Nu înlocuiește', 19, 182, 2.6) + T('electricianul autorizat, calculul conform I7-2011', 19, 186, 2.6) + T('și nici verificarea sau recepția instalației.', 19, 190, 2.6);
     pages.push(wrap(s));
-    // 2 vederea tabloului
-    s = frame(proj, 2, N, 'Vedere tablou') + T('VEDEREA TABLOULUI', 14, 18, 4, { w: 700 }) + T('Echiparea șinelor DIN, culori conductoare (I7-2011, 5.1.4.3): L1 maro · L2 negru · L3 gri · N albastru · PE verde-galben', 14, 24, 2.6, { c: '#555' });
-    s += inner(cabinetSVG(proj, { zoom: 1 }), 14, 28, 270, 146);
-    pages.push(wrap(s));
+    // vederea tabloului: o pagină pe rând, etichete mari
+    var zl0 = G_.ZL;
+    G_.ZL = 64; G_.ZONE = G_.ZT + G_.MH + G_.ZB + G_.ZL + G_.GAP;
+    try {
+      for (var rr = 0; rr < proj.rails; rr++) {
+        var sub = { meta: proj.meta, rails: 1, te: proj.te, items: proj.items.filter(function (it) { return it.r === rr; }).map(function (it) { return Object.assign({}, it, { r: 0 }); }) };
+        pn++;
+        s = frame(proj, pn, N, 'Vedere tablou') + T('VEDEREA TABLOULUI' + (proj.rails > 1 ? ' · rândul ' + (rr + 1) + ' din ' + proj.rails : ''), 14, 18, 4, { w: 700 }) + T('Echiparea șinei DIN, culori conductoare (I7-2011, 5.1.4.3): L1 maro · L2 negru · L3 gri · N albastru · PE verde-galben', 14, 24, 2.6, { c: '#555' });
+        s += inner(cabinetSVG(sub, { zoom: 1, des: desAll }), 14, 28, 270, 146);
+        pages.push(wrap(s));
+      }
+    } finally { G_.ZL = zl0; G_.ZONE = G_.ZT + G_.MH + G_.ZB + G_.ZL + G_.GAP; }
     // SLD
     P.pages.forEach(function (sg, i) {
-      var r = sldSVG(proj, sg, i === 0, P.chain, P.other, {});
-      s = frame(proj, 3 + i, N, 'Schemă monofilară') + T('SCHEMA MONOFILARĂ' + (P.pages.length > 1 ? ' (' + (i + 1) + '/' + P.pages.length + ')' : ''), 14, 18, 4, { w: 700 });
+      var r = sldSVG(proj, sg, i === 0, P.chain, [], {});
+      pn++;
+      s = frame(proj, pn, N, 'Schemă monofilară') + T('SCHEMA MONOFILARĂ' + (P.pages.length > 1 ? ' (' + (i + 1) + '/' + P.pages.length + ')' : ''), 14, 18, 4, { w: 700 });
       s += inner(r.svg, 12, 22, 273, 152);
       pages.push(wrap(s));
     });
-    // listă de materiale
-    for (var b = 0; b < bomN; b++) {
-      s = frame(proj, 3 + P.pages.length + b, N, 'Listă de materiale') + T('LISTĂ DE MATERIALE' + (bomN > 1 ? ' (' + (b + 1) + '/' + bomN + ')' : ''), 14, 18, 4, { w: 700 });
-      var hy = 28;
-      s += '<rect x="14" y="' + (hy - 5) + '" width="269" height="7.5" fill="#10151C"/>' + T('Poz.', 16, hy, 3, { c: '#fff', w: 700 }) + T('Cant.', 28, hy, 3, { c: '#fff', w: 700 }) + T('Denumire', 46, hy, 3, { c: '#fff', w: 700 }) + T('Date tehnice', 130, hy, 3, { c: '#fff', w: 700 }) + T('Producător / cod', 236, hy, 3, { c: '#fff', w: 700 });
-      bom.slice(b * bomPer, (b + 1) * bomPer).forEach(function (r, j) {
-        var yy = hy + 9 + j * 8.4;
-        if (j % 2) s += '<rect x="14" y="' + (yy - 5.4) + '" width="269" height="8" fill="#F2F4F6"/>';
-        s += T(String(r.pos), 16, yy, 3) + T(r.n + '×', 28, yy, 3, { w: 700 }) + T(r.name.slice(0, 52), 46, yy, 3) + T(r.data.slice(0, 80), 130, yy, 2.5, { c: '#444' }) + T(((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 53) || '–', 236, yy, Math.min(2.8, 76 / Math.max(1, ((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 53).length)), { c: '#444' });
+    // lista circuitelor (portret)
+    var cableTxt = function (it) { var c = SQ.cable(it); return /×/.test(c) ? c + ' mm²' : /\d$/.test(c) ? c + ' mm²' : c; };
+    for (var cp = 0; cp < circN; cp++) {
+      pn++;
+      s = frame(proj, pn, N, 'Lista circuitelor', true) + T('LISTA CIRCUITELOR' + (circN > 1 ? ' (' + (cp + 1) + '/' + circN + ')' : ''), 14, 18, 4, { w: 700 }) + T('Aparatul din tablou, denumirea circuitului dată de proiectant, tipul și secțiunea cablului.', 14, 24, 2.6, { c: '#555' });
+      var cy = 32;
+      s += '<rect x="14" y="' + (cy - 5) + '" width="182" height="7.5" fill="#10151C"/>' + T('Aparat în tablou', 16, cy, 3, { c: '#fff', w: 700 }) + T('Denumire circuit', 84, cy, 3, { c: '#fff', w: 700 }) + T('Cablu: tip și secțiune', 152, cy, 3, { c: '#fff', w: 700 });
+      circs.slice(cp * circPer, (cp + 1) * circPer).forEach(function (it, j) {
+        var yy = cy + 9 + j * 7.6, dn = (desAll[it.id] || '') + '  ' + SQ.spec(it.t, it.p).name;
+        if (j % 2) s += '<rect x="14" y="' + (yy - 5) + '" width="182" height="7.2" fill="#F2F4F6"/>';
+        s += T(dn.slice(0, 44), 16, yy, 2.9, { w: 600 }) + T((it.lab || '–').slice(0, 40), 84, yy, 3.1) + T(cableTxt(it), 152, yy, 3);
       });
-      s += T('Lățimile în module (1 modul = 17,5 mm) sunt valori tipice; verifică dimensiunile și codurile în fișa tehnică înainte de cumpărare.', 14, 172, 2.4, { c: '#666' });
+      if (!circs.length) s += T('Niciun circuit în proiect.', 16, cy + 10, 3.2, { c: '#666' });
+      pages.push(wrap(s, true));
+    }
+    // alte aparate (portret)
+    for (var op = 0; op < othN; op++) {
+      pn++;
+      s = frame(proj, pn, N, 'Alte aparate', true) + T('ALTE APARATE' + (othN > 1 ? ' (' + (op + 1) + '/' + othN + ')' : ''), 14, 18, 4, { w: 700 }) + T('Aparate din tablou care nu sunt circuite de plecare (separatoare, borne, comenzi, protecții).', 14, 24, 2.6, { c: '#555' });
+      var oy = 32;
+      s += '<rect x="14" y="' + (oy - 5) + '" width="182" height="7.5" fill="#10151C"/>' + T('Notare', 16, oy, 3, { c: '#fff', w: 700 }) + T('Aparat', 36, oy, 3, { c: '#fff', w: 700 }) + T('Denumire / destinație', 120, oy, 3, { c: '#fff', w: 700 });
+      oth.slice(op * 30, (op + 1) * 30).forEach(function (it, j) {
+        var yy = oy + 9 + j * 7.6;
+        if (j % 2) s += '<rect x="14" y="' + (yy - 5) + '" width="182" height="7.2" fill="#F2F4F6"/>';
+        s += T(desAll[it.id] || '–', 16, yy, 3, { w: 700 }) + T(SQ.spec(it.t, it.p).name.slice(0, 58), 36, yy, 2.9) + T((it.lab || '–').slice(0, 36), 120, yy, 3.1);
+      });
+      pages.push(wrap(s, true));
+    }
+    // listă de materiale
+    var anyPr = bom.some(function (r) { return r.pr != null; }), grand = bom.reduce(function (a, r) { return a + (r.pr == null ? 0 : r.pr * r.n); }, 0);
+    for (var b = 0; b < bomN; b++) {
+      pn++;
+      s = frame(proj, pn, N, 'Listă de materiale') + T('LISTĂ DE MATERIALE' + (bomN > 1 ? ' (' + (b + 1) + '/' + bomN + ')' : ''), 14, 18, 4, { w: 700 });
+      var hy = 28;
+      s += '<rect x="14" y="' + (hy - 5) + '" width="269" height="7.5" fill="#10151C"/>' + T('Poz.', 16, hy, 3, { c: '#fff', w: 700 }) + T('Cant.', 27, hy, 3, { c: '#fff', w: 700 }) + T('Denumire', 40, hy, 3, { c: '#fff', w: 700 }) + T('Date tehnice', 118, hy, 3, { c: '#fff', w: 700 }) + T('Producător / cod', 192, hy, 3, { c: '#fff', w: 700 }) + T('Preț listă', 253, hy, 3, { c: '#fff', w: 700, a: 'end' }) + T('Total (lei)', 281, hy, 3, { c: '#fff', w: 700, a: 'end' });
+      bom.slice(b * bomPer, (b + 1) * bomPer).forEach(function (r, j) {
+        var yy = hy + 9 + j * 8.4, mk = ((r.hs ? r.hs + ' ' : '') + (r.bn || '')).slice(0, 30);
+        if (j % 2) s += '<rect x="14" y="' + (yy - 5.4) + '" width="269" height="8" fill="#F2F4F6"/>';
+        s += T(String(r.pos), 16, yy, 3) + T(r.n + '×', 27, yy, 3, { w: 700 }) + T(r.name.slice(0, 44), 40, yy, 3) + T(r.data.slice(0, 54), 118, yy, 2.4, { c: '#444' }) + T(mk || '–', 192, yy, Math.min(2.8, 58 / Math.max(1, mk.length) / 0.52), { c: '#444' });
+        s += T(r.pr == null ? '–' : SQ.fmtPrice(r.pr), 253, yy, 3, { a: 'end' }) + T(r.pr == null ? '–' : SQ.fmtPrice(r.pr * r.n), 281, yy, 3, { a: 'end', w: 700 });
+      });
+      if (b === bomN - 1 && anyPr) s += '<rect x="196" y="157" width="87" height="8" fill="#10151C"/>' + T('TOTAL preț de listă (lei)', 198, 162.3, 3, { c: '#fff', w: 700 }) + T(SQ.fmtPrice(grand), 281, 162.3, 3.2, { c: '#fff', w: 700, a: 'end' });
+      s += T('Lățimile în module (1 modul = 17,5 mm) sunt valori tipice; verifică dimensiunile și codurile în fișa tehnică înainte de cumpărare.' + (anyPr ? ' Prețurile de listă sunt cele introduse de proiectant (lei).' : ''), 14, 172, 2.4, { c: '#666' });
       pages.push(wrap(s));
     }
     // observații
