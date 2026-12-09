@@ -1,4 +1,4 @@
-const V='tbst-v2';
+const V='tbst-v3';
 const FILES=['./','index.html','styles.css?v=1','lib.js?v=2','render.js?v=3','pdf.js?v=1','sim.js?v=1','content.js?v=4','app.js?v=5','manifest.webmanifest','icon.svg','icon-192.png','fonts/figtree.woff2','fonts/bricolage-grotesque.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tbst-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
