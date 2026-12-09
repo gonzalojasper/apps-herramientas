@@ -209,7 +209,7 @@
     var busEnd = centers.length ? centers[centers.length - 1] : x0;
     s += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x0 + '" y2="' + yBus + '" stroke="#111" stroke-width="1.4"/>';
     s += '<line x1="' + x0 + '" y1="' + yBus + '" x2="' + busEnd + '" y2="' + yBus + '" stroke="#111" stroke-width="3"/>';
-    s += t('L1 L2 L3 N PE', x0 + 6, yBus - 5, 7.5, { c: '#555' });
+    s += t(SQ.isMono(proj) ? 'L N PE' : 'L1 L2 L3 N PE', x0 + 6, yBus - 5, 7.5, { c: '#555' });
     var yF = yBus, yLoc, maxY = yBus + 120;
     segs.forEach(function (sg) {
       var gr = sg.g, hasFI = !!gr.fi && !sg.cont;
@@ -244,7 +244,7 @@
         s += t(c.t === 'ls' || c.t === 'rcbo' ? c.p.poles : c.t === 'mpm' ? '3P' : '', cx, yt + 20, 7.5, { a: 'middle', c: '#555' });
         s += t(SQ.cable(c), cx, yt + 31, 7, { a: 'middle', c: '#333' });
         var ph = SQ.conductors(c).filter(function (x) { return /^L\d$/.test(x); });
-        s += t(ph.length === 3 ? 'L1 L2 L3' : ph[0] || '', cx, yt + 41, 7.5, { a: 'middle', c: ph.length === 1 ? (ph[0] === 'L3' ? '#5F6670' : WC[ph[0]]) : '#555', w: 700 });
+        s += t(ph.length === 3 ? 'L1 L2 L3' : SQ.isMono(proj) && ph[0] ? 'L' : ph[0] || '', cx, yt + 41, 7.5, { a: 'middle', c: ph.length === 1 ? (ph[0] === 'L3' ? '#5F6670' : WC[ph[0]]) : '#555', w: 700 });
         if (c.lab) s += t(c.lab.slice(0, 26), cx + 3, yt + 52, 8, { rot: 90 });
         maxY = Math.max(maxY, yt + 52 + Math.min(c.lab.length, 26) * 4.3 + 8);
       });
@@ -296,7 +296,7 @@
     s += '<rect x="16" y="168" width="94" height="22" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Remarque', 19, 174, 3, { w: 700, c: '#B33F00' }) + T('Cette application aide à concevoir et à documenter ton projet.', 19, 179, 2.6) + T('Fais réaliser les calculs selon la NF C 15-100, le contrôle', 19, 183, 2.6) + T('et la réception de l’installation par un électricien qualifié.', 19, 187, 2.6);
     pages.push(wrap(s));
     // 2 vue du coffret
-    s = frame(proj, 2, N, 'Vue du coffret') + T('VUE DU COFFRET', 14, 18, 4, { w: 700 }) + T('Disposition des rails DIN et couleurs des conducteurs : L1 marron · L2 noir · L3 gris · N bleu · PE vert-jaune', 14, 24, 2.6, { c: '#555' });
+    s = frame(proj, 2, N, 'Vue du coffret') + T('VUE DU COFFRET', 14, 18, 4, { w: 700 }) + T('Disposition des rails DIN et couleurs des conducteurs : ' + (SQ.isMono(proj) ? 'L marron' : 'L1 marron · L2 noir · L3 gris') + ' · N bleu · PE vert-jaune', 14, 24, 2.6, { c: '#555' });
     s += inner(cabinetSVG(proj, { zoom: 1 }), 14, 28, 270, 146);
     pages.push(wrap(s));
     // SLD
@@ -330,7 +330,7 @@
       s += T(line, 19, ly, 2.7, { c: '#333' }); yy = ly + 9;
     });
     var ld = SQ.phaseLoad(proj);
-    s += T('Somme des courants assignés par phase (circuits monophasés) : L1 ' + ld.L1 + ' A · L2 ' + ld.L2 + ' A · L3 ' + ld.L3 + ' A', 14, Math.min(150, yy + 4), 3);
+    s += T(SQ.isMono(proj) ? 'Somme des courants assignés des circuits : ' + ld.L1 + ' A' : 'Somme des courants assignés par phase (circuits monophasés) : L1 ' + ld.L1 + ' A · L2 ' + ld.L2 + ' A · L3 ' + ld.L3 + ' A', 14, Math.min(150, yy + 4), 3);
     s += '<rect x="14" y="156" width="170" height="16" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Ce document ne remplace pas un électricien qualifié. Fais vérifier par ce professionnel le projet selon la NF C 15-100, le calcul de court-circuit', 17, 162, 2.6) + T('et la sélectivité, puis contrôler et mettre en service l’installation.', 17, 166.5, 2.6);
     pages.push(wrap(s));
     return pages;

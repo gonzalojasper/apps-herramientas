@@ -77,6 +77,6 @@ window.SQC = {
     ['NF C 18-510', 'Contrôle des installations électriques fixes en exploitation']
   ],
   quer: [
-    ['6–13 A', '1,5 mm²'], ['16 A', '2,5 mm² (1,5 mm² seulement avec un mode de pose favorable)'], ['20 A', '2,5 mm²'], ['25 A', '4 mm²'], ['32 A', '6 mm²'], ['40 A', '10 mm²'], ['50 A', '16 mm²'], ['63 A', '25 mm² (16 mm² avec un mode de pose favorable)']
+    ['2–16 A', '1,5 mm² au minimum (prises en 1,5 mm² : 8 au maximum)'], ['20 A', '2,5 mm² (prises : 12 au maximum)'], ['25 A', '4 mm²'], ['32 A', '6 mm²'], ['40 A', '10 mm²'], ['50 A', '16 mm²'], ['63 A', '25 mm² (16 mm² avec un mode de pose favorable)']
   ]
 };

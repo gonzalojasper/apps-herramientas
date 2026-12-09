@@ -9,34 +9,34 @@
   /* Familles d’appareils. opts = propriétés au choix, def = valeurs par défaut, w = largeur en modules (valeurs courantes des fabricants). */
   var FAM = {
     hs: { cat: 'schutz', label: 'Interrupteur général', des: 'Q', kind: 'switch',
-      opts: { poles: ['2P', '3P', '4P'], In: [40, 63, 80, 100, 125] }, def: { poles: '3P', In: 63 },
+      opts: { poles: ['2P', '3P', '4P'], In: [40, 63, 80, 100, 125] }, def: { poles: '2P', In: 63 },
       w: function (p) { return { '2P': 2, '3P': 3, '4P': 4 }[p.poles]; },
       name: function (p) { return 'Interrupteur général ' + p.poles + ' ' + p.In + ' A'; },
       short: function (p) { return p.In + 'A'; },
       data: function (p) { return 'Interrupteur-sectionneur, ' + POLTXT[p.poles] + ', ' + p.In + ' A, AC 400 V'; } },
     ls: { cat: 'schutz', label: 'Disjoncteur divisionnaire', des: 'F', kind: 'breaker',
       opts: { poles: ['1P', '1P+N', '2P', '3P', '3P+N', '4P'], ch: ['B', 'C', 'D'], In: [6, 10, 13, 16, 20, 25, 32, 40, 50, 63] },
-      def: { poles: '1P', ch: 'B', In: 16 },
+      def: { poles: '1P+N', ch: 'C', In: 16 },
       w: function (p) { return { '1P': 1, '1P+N': 2, '2P': 2, '3P': 3, '3P+N': 4, '4P': 4 }[p.poles]; },
       name: function (p) { return 'Disjoncteur divisionnaire ' + p.ch + p.In + ' ' + p.poles; },
       short: function (p) { return p.ch + p.In; },
       data: function (p) { return 'Disjoncteur divisionnaire, ' + POLTXT[p.poles] + ', courbe ' + p.ch + ', ' + p.In + ' A, 6 kA'; } },
     fi: { cat: 'schutz', label: 'Interrupteur différentiel', des: 'F', kind: 'rcd',
       opts: { poles: ['2P', '4P'], In: [25, 40, 63, 80], mA: [10, 30, 100, 300, 500], rt: ['A', 'F', 'B'] },
-      def: { poles: '4P', In: 40, mA: 30, rt: 'A' },
+      def: { poles: '2P', In: 40, mA: 30, rt: 'A' },
       w: function (p) { return p.poles === '2P' ? 2 : 4; },
       name: function (p) { return 'Interrupteur différentiel ' + p.poles + ' ' + p.In + ' A ' + p.mA + ' mA type ' + p.rt; },
       short: function (p) { return p.mA + 'mA'; },
       data: function (p) { return 'Interrupteur différentiel (RCD), ' + POLTXT[p.poles] + ', ' + p.In + ' A, ' + p.mA + ' mA, type ' + p.rt; } },
     rcbo: { cat: 'schutz', label: 'Disjoncteur différentiel', des: 'F', kind: 'rcbo',
       opts: { poles: ['1P+N', '3P+N'], ch: ['B', 'C'], In: [6, 10, 13, 16, 20, 25, 32, 40], mA: [10, 30, 300], rt: ['A', 'F'] },
-      def: { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' },
+      def: { poles: '1P+N', ch: 'C', In: 16, mA: 30, rt: 'A' },
       w: function (p) { return p.poles === '1P+N' ? 2 : 4; },
       name: function (p) { return 'Disjoncteur différentiel ' + p.ch + p.In + ' ' + p.poles + ' ' + p.mA + ' mA type ' + p.rt; },
       short: function (p) { return p.ch + p.In; },
       data: function (p) { return 'Disjoncteur différentiel (RCBO), ' + POLTXT[p.poles] + ', ' + p.ch + p.In + ', ' + p.mA + ' mA, type ' + p.rt; } },
     spd: { cat: 'schutz', label: 'Parafoudre', des: 'F', kind: 'spd',
-      opts: { var: ['Type 1+2 · 3P+N', 'Type 2 · 3P+N', 'Type 2 · 1P+N', 'Type 3 · 1P+N'] }, def: { var: 'Type 2 · 3P+N' },
+      opts: { var: ['Type 1+2 · 3P+N', 'Type 2 · 3P+N', 'Type 2 · 1P+N', 'Type 3 · 1P+N'] }, def: { var: 'Type 2 · 1P+N' },
       w: function (p) { return /3P\+N/.test(p['var']) ? 4 : 2; },
       name: function (p) { return 'Parafoudre ' + p['var']; },
       short: function (p) { return p['var'].split(' · ')[0].replace('Type ', 'T'); },
@@ -110,10 +110,10 @@
   ];
 
   var POP = [ // variantes populaires (écran d’accueil)
-    ['hs', { poles: '3P', In: 63 }], ['hs', { poles: '4P', In: 63 }], ['spd', { 'var': 'Type 2 · 3P+N' }],
-    ['fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }], ['fi', { poles: '2P', In: 25, mA: 30, rt: 'A' }],
-    ['ls', { poles: '1P', ch: 'B', In: 10 }], ['ls', { poles: '1P', ch: 'B', In: 16 }], ['ls', { poles: '3P', ch: 'B', In: 16 }],
-    ['ls', { poles: '3P', ch: 'C', In: 20 }], ['ls', { poles: '1P+N', ch: 'C', In: 16 }], ['rcbo', { poles: '1P+N', ch: 'B', In: 16, mA: 30, rt: 'A' }],
+    ['hs', { poles: '2P', In: 63 }], ['spd', { 'var': 'Type 2 · 1P+N' }],
+    ['fi', { poles: '2P', In: 40, mA: 30, rt: 'A' }], ['fi', { poles: '2P', In: 63, mA: 30, rt: 'A' }],
+    ['ls', { poles: '1P+N', ch: 'C', In: 10 }], ['ls', { poles: '1P+N', ch: 'C', In: 16 }], ['ls', { poles: '1P+N', ch: 'C', In: 20 }],
+    ['ls', { poles: '1P+N', ch: 'C', In: 32 }], ['rcbo', { poles: '1P+N', ch: 'C', In: 16, mA: 30, rt: 'A' }],
     ['sch', { 'var': 'Contacteur de puissance 3P', In: 18, coil: '230 V AC' }], ['mpm', { rng: '4–6,3' }], ['rel', { 'var': 'Télérupteur 1NO' }],
     ['meter', { 'var': 'Compteur d’énergie triphasé 63 A' }], ['psu', { A: 2.5 }], ['plc', { 'var': 'Module logique 8E/4S' }],
     ['term', { 'var': 'Barrette N 12 bornes' }], ['term', { 'var': 'Barrette PE 12 bornes' }], ['lamp', { 'var': 'Voyant', color: 'vert' }], ['blank', { TE: 1 }]
@@ -186,7 +186,7 @@
   function newId() { uid++; return 'i' + Date.now().toString(36) + uid; }
   function newProject(opt) {
     opt = opt || {};
-    return { v: 1, id: 'p' + Date.now().toString(36), meta: { kunde: '', objekt: 'Nouveau projet', adresse: '', bearbeiter: '', netz: 'TN-C-S (400/230 V)', datum: new Date().toISOString().slice(0, 10) },
+    return { v: 1, id: 'p' + Date.now().toString(36), meta: { kunde: '', objekt: 'Nouveau projet', adresse: '', bearbeiter: '', netz: 'TT (230 V)', datum: new Date().toISOString().slice(0, 10) },
       rails: opt.rails || 2, te: opt.te || 24, items: [] };
   }
   function sorted(proj) { return proj.items.slice().sort(function (a, b) { return a.r - b.r || a.x - b.x; }); }
@@ -213,7 +213,9 @@
     });
     return s;
   }
+  function isMono(proj) { return /\(230 V\)/.test(proj.meta.netz); }
   function autoPhase(proj) {
+    if (isMono(proj)) return 'L1';
     var s = phaseLoad(proj), best = 'L1';
     ['L1', 'L2', 'L3'].forEach(function (k) { if (s[k] < s[best]) best = k; });
     return best;
@@ -298,7 +300,7 @@
     var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;
     if (hsI) proj.items.forEach(function (it) { if (it.t === 'ls' && it.p.In > hsI) add('warn', 'Courant assigné supérieur à celui de l’interrupteur général', it.p.ch + it.p.In + ' dépasse le courant assigné de l’interrupteur général, qui est de ' + hsI + ' A.'); });
     var s = phaseLoad(proj), vals = [s.L1, s.L2, s.L3], mx2 = Math.max.apply(null, vals), mn = Math.min.apply(null, vals);
-    if (mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Phases déséquilibrées', 'Somme des courants assignés sur L1 : ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + '  A. Répartis les circuits monophasés de façon équilibrée sur L1, L2 et L3. La phase se règle sur chaque appareil.');
+    if (!isMono(proj) && mx2 > 0 && mx2 > mn * 1.6 && mx2 - mn >= 16) add('info', 'Phases déséquilibrées', 'Somme des courants assignés sur L1 : ' + s.L1 + ' A · L2 ' + s.L2 + ' A · L3 ' + s.L3 + '  A. Répartis les circuits monophasés de façon équilibrée sur L1, L2 et L3. La phase se règle sur chaque appareil.');
     if (u.cap && u.free / u.cap < 0.2) add('warn', 'Peu de réserve', 'Modules libres : ' + u.free + ' sur ' + u.cap + ' (' + Math.round(u.free / u.cap * 100) + ' %). Prévois environ 20 % de réserve dans ton projet.');
     if (!out.length || out.every(function (o) { return o.lvl === 'info'; })) add('ok', 'Aucune anomalie détectée par ce contrôle', 'L’application vérifie la cohérence de tes saisies. Fais contrôler le dimensionnement, la sélectivité et la tenue aux courts-circuits par un électricien qualifié, qui réceptionnera aussi l’installation.');
     return out;
@@ -307,27 +309,17 @@
   /* ---------- Projet exemple : maison individuelle ---------- */
   function sample() {
     var p = newProject({ rails: 2, te: 24 });
-    p.meta.kunde = 'Famille Martin'; p.meta.objekt = 'Tableau de la maison, 12 kW'; p.meta.adresse = '12 rue de l’Exemple, 69003 Lyon'; p.meta.bearbeiter = 'Projet exemple';
+    p.meta.kunde = 'Famille Martin'; p.meta.objekt = 'Tableau de la maison, 9 kVA'; p.meta.adresse = '12 rue de l’Exemple, 69003 Lyon'; p.meta.bearbeiter = 'Projet exemple';
     var x = 0, r = 0;
-    var put = function (t, pr, lab, ph) { var it = addItem(p, t, pr, r, x); it.lab = lab || ''; if (ph) it.ph = ph; x += itemW(it); return it; };
-    put('hs', { poles: '3P', In: 63 }, 'Interrupteur général');
-    put('spd', { 'var': 'Type 2 · 3P+N' }, 'Parafoudre');
-    put('fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }, 'Groupe ID 1');
-    put('ls', { poles: '3P', ch: 'B', In: 16 }, 'Cuisinière');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Prises cuisine', 'L1');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Lave-vaisselle', 'L2');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Lave-linge', 'L3');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Prises séjour', 'L1');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Prises chambre', 'L2');
-    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Éclairage rez-de-chaussée', 'L3');
-    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Éclairage étage', 'L1');
+    var put = function (t, pr, lab) { var it = addItem(p, t, pr, r, x); it.lab = lab || ''; x += itemW(it); return it; };
+    var ls = function (In, lab) { return put('ls', { poles: '1P+N', ch: 'C', In: In }, lab); };
+    put('hs', { poles: '2P', In: 63 }, 'Interrupteur général');
+    put('spd', { 'var': 'Type 2 · 1P+N' }, 'Parafoudre');
+    put('fi', { poles: '2P', In: 63, mA: 30, rt: 'A' }, 'Groupe ID 1');
+    ls(32, 'Plaque de cuisson'); ls(20, 'Lave-linge'); ls(20, 'Lave-vaisselle'); ls(20, 'Four'); ls(20, 'Prises plan de travail'); ls(10, 'Éclairage rez-de-chaussée');
     r = 1; x = 0;
-    put('fi', { poles: '4P', In: 40, mA: 30, rt: 'A' }, 'Groupe ID 2');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Prises salle de bains', 'L2');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Chambre enfant', 'L3');
-    put('ls', { poles: '1P', ch: 'B', In: 16 }, 'Garage', 'L1');
-    put('ls', { poles: '1P', ch: 'B', In: 10 }, 'Éclairage extérieur', 'L2');
-    put('ls', { poles: '3P', ch: 'C', In: 16 }, 'Borne de recharge / chauffage', 'L1');
+    put('fi', { poles: '2P', In: 63, mA: 30, rt: 'A' }, 'Groupe ID 2');
+    ls(20, 'Chauffe-eau'); ls(20, 'Prises séjour'); ls(20, 'Prises chambres'); ls(20, 'Prises salle de bains'); ls(10, 'Éclairage étage'); ls(16, 'Volets roulants');
     put('rel', { 'var': 'Télérupteur 1NO' }, 'Éclairage couloir');
     put('term', { 'var': 'Barrette N 12 bornes' }, '');
     put('term', { 'var': 'Barrette PE 12 bornes' }, '');
@@ -337,5 +329,5 @@
   G.SQ = { TE: TE, FAM: FAM, CATS: CATS, POLTXT: POLTXT, spec: spec, search: search, allVariants: allVariants,
     conductors: conductors, isCircuit: isCircuit, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
     addItem: addItem, designators: designators, groups: groups, cable: cable, bom: bom, usage: usage, checks: checks, phaseLoad: phaseLoad,
-    autoPhase: autoPhase, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };
+    autoPhase: autoPhase, isMono: isMono, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };
 })(window);
