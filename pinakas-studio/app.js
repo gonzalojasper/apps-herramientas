@@ -72,7 +72,7 @@ function drawPanel() {
       const button=element('button',item.lab || names[item.t]); button.className='device';
       button.type='button'; button.title=desc(item.t,item.p); button.setAttribute('aria-pressed',String(selected===item.id));
       if(selected===item.id) button.classList.add('selected');
-      button.onclick=()=>{selected=item.id; drawPanel(); el('move').focus()};
+      button.onclick=()=>{selected=item.id;el('label').value=item.lab;drawPanel();el('label').focus()};
       row.append(button);
     }
     if(!row.children.length) { const empty=element('span','Ελεύθερη σειρά'); empty.className='empty'; row.append(empty); }
@@ -90,9 +90,11 @@ function drawPanel() {
       }
       status('Η άλλη ράγα δεν έχει αρκετές συνεχόμενες θέσεις.');
     };
+    const rename=element('button','Ενημέρωση ετικέτας');
+    rename.onclick=()=>{items.find(item=>item.id===selected).lab=el('label').value.trim();drawPanel()};
     const remove=element('button','Αφαίρεση επιλεγμένου');
     remove.onclick=()=>{project.items=project.items.filter(item=>item.id!==selected);selected='';drawPanel()};
-    actions.append(move,remove);el('rails').append(actions);
+    actions.append(move,rename,remove);el('rails').append(actions);
   }
   drawDiagram(items);
   const warnings=[];
