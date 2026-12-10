@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="el-GR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102637">
+<title>Πίνακας Studio</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="lib.js"></script><script defer src="sim.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><strong>Πίνακας Studio</strong><nav aria-label="Ενότητες"><a href="#design">Πίνακας</a><a href="#sim">Προσομοίωση</a><a href="#wissen">Οδηγοί</a><a href="#pro">Pro</a></nav></header>
+<main>
+<section id="design">
+<h1>Οργάνωσε τον πίνακα</h1>
+<p>Τοποθέτησε συσκευές σε ράγα DIN και δες την πληρότητα και τα υλικά του προσχεδίου.</p>
+<div class="buttons"><button type="button" id="sample">Παράδειγμα 230 V</button><button type="button" id="clear">Νέο προσχέδιο</button><button type="button" id="print">Εκτύπωση σε PDF</button><button type="button" id="export">Λίστα υλικών CSV</button></div>
+<h2>Ράγες DIN</h2><div id="rails"></div><p id="status" aria-live="polite"></p>
+<div class="controls">
+<label>Σειρά<select id="rail"><option value="0">Ράγα 1</option><option value="1">Ράγα 2</option></select></label>
+<label>Συσκευή<select id="part"></select></label>
+<label>Παραλλαγή<select id="variant"></select></label>
+<label>Ετικέτα<input id="label" maxlength="40" placeholder="π.χ. Φωτισμός"></label>
+<button type="button" id="add">Προσθήκη στη ράγα</button>
+</div>
+<h2>Υλικά και έλεγχοι προσχεδίου</h2><ul id="materials"></ul><ul id="checks"></ul>
+<p class="note">Εκπαιδευτική διάταξη. Ο αδειούχος ηλεκτρολόγος ελέγχει τη μελέτη, τη διαστασιολόγηση και το πρωτόκολλο ΥΔΕ της πραγματικής εγκατάστασης.</p>
+</section>
+<section id="sim">
+<h2>Προσομοίωση επαφέων</h2>
+<p>Άλλαξε την κατάσταση των επαφών και ακολούθησε την πράσινη διαδρομή στο διάγραμμα.</p>
+<div class="controls">
+<label>Κύκλωμα<select id="circuit"></select></label>
+<label>Σενάριο<select id="fault"></select></label>
+</div>
+<div id="sim-controls" class="buttons"></div><div id="ladder"></div><p id="sim-state" aria-live="polite"></p>
+<button type="button" id="sim-test">Δοκιμή λειτουργίας</button><ul id="sim-tests"></ul>
+</section>
+<section id="wissen">
+<h2>Υλικό εξάσκησης</h2>
+<div id="lessons"></div>
+</section>
+<section id="pro">
+<h2>Προσφορές ηλεκτρολόγου Pro</h2>
+<p>Υλικά, εργατοώρες και ΦΠΑ σε προσφορά με το λογότυπό σου. Βάλε ως παράδειγμα 100 € υλικά με 30% προσαύξηση και 2 ώρες από 50 €. Η καθαρή αξία είναι 230 €.</p>
+<a id="premium" href="pro/">Δες τη δοκιμή</a>
+</section>
+</main>
+</body></html>
