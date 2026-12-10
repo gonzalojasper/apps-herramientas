@@ -45,6 +45,21 @@ const desc = (type,p) => {
   });
   return names[type]+' · '+params.join(' / ');
 };
+function drawDiagram(items) {
+  const root=el('diagram');
+  const groups=SQ.groups(project).groups;
+  const feed=items.filter(i=>i.t==='hs').map(i=>i.lab||names[i.t]).join(' / ');
+  const chain=element('p','Τροφοδότηση → '+(feed||'Απομόνωση προς καταγραφή'));
+  const branches=element('ul','');
+  for (const group of groups) {
+    const title=group.fi ? (group.fi.lab||names[group.fi.t]) : 'Αναχώρηση';
+    const row=element('li', title);
+    const leaves=element('ul','');
+    leaves.append(...group.circuits.map(i=>element('li', i.lab ? i.lab+' · '+names[i.t] : names[i.t])));
+    row.append(leaves);branches.append(row);
+  }
+  root.replaceChildren(chain,branches);
+}
 function drawPanel() {
   const items = SQ.sorted(project);
   const usage = SQ.usage(project);
@@ -79,6 +94,7 @@ function drawPanel() {
     remove.onclick=()=>{project.items=project.items.filter(item=>item.id!==selected);selected='';drawPanel()};
     actions.append(move,remove);el('rails').append(actions);
   }
+  drawDiagram(items);
   const warnings=[];
   if(!items.length) warnings.push('Πρόσθεσε συσκευές για να ξεκινήσεις το προσχέδιο.');
   if(items.length && !items.some(i=>i.t==='hs')) warnings.push('Έλεγξε πού γίνεται η γενική απομόνωση.');
