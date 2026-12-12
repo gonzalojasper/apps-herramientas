@@ -46,7 +46,7 @@
       opts: { In: [35, 50, 63] }, def: { poles: '3P', In: 35 },
       w: function () { return 4.5; },
       name: function (p) { return 'Selective main breaker E' + p.In + ' 3P'; },
-      short: function (p) { return 'SLS E' + p.In; },
+      short: function (p) { return 'SMB E' + p.In; },
       data: function () { return 'Selective main circuit breaker for DIN rail mounting, typically 4.5 modules wide'; } },
     klemme: { cat: 'klemmen', label: 'Terminal block', des: 'X', kind: 'clamp',
       opts: { leiter: ['L1 brown', 'L2 black', 'L3 gray', 'N blue', 'PE green-yellow'], sec: [2.5, 4, 6, 10, 16] },
@@ -62,11 +62,11 @@
       short: function () { return 'PS'; },
       data: function () { return 'Busbar spanning 12 modules. Takes up no additional module space. Check the connection and device compatibility.'; } },
     feld: { cat: 'klemmen', label: 'Meter enclosure', des: '', kind: 'accessory',
-      opts: { var: ['BKE-I for eHZ', 'Three-point mount'] }, def: { var: 'BKE-I for eHZ' },
+      opts: { var: ['Electronic meter mount', 'Three-point mount'] }, def: { var: 'Electronic meter mount' },
       w: function () { return 0; },
-      name: function (p) { return 'Meter enclosure with APZ · ' + p.var; },
-      short: function () { return 'ZP'; },
-      data: function () { return 'Meter compartment, space for the APZ, and a breaker compartment. Check the compartment dimensions and configuration against the local utility\'s connection requirements (TAB).'; } },
+      name: function (p) { return 'Meter enclosure · ' + p.var.replace('BKE-I for eHZ', 'Electronic meter mount'); },
+      short: function () { return 'MTR'; },
+      data: function () { return 'Meter compartment, communications space, and a breaker compartment. Check the dimensions and configuration against your utility\'s connection requirements.'; } },
     spd: { cat: 'schutz', label: 'Surge protection', des: 'F', kind: 'spd',
       opts: { var: ['Type 1+2 · 3P+N', 'Type 2 · 3P+N', 'Type 2 · 1P+N', 'Type 3 · 1P+N'] }, def: { var: 'Type 2 · 3P+N' },
       w: function (p) { return /3P\+N/.test(p['var']) ? 4 : 2; },
@@ -110,14 +110,14 @@
       opts: { var: ['1-phase active energy meter, 63 A', '3-phase active energy meter, 63 A', 'Voltmeter, 0–500 V', 'Ammeter, 5 A (current transformer input)', 'Hour meter'] }, def: { 'var': '3-phase active energy meter, 63 A' },
       w: function (p) { return { '1-phase active energy meter, 63 A': 2, '3-phase active energy meter, 63 A': 4, 'Voltmeter, 0–500 V': 2, 'Ammeter, 5 A (current transformer input)': 2, 'Hour meter': 2 }[p['var']]; },
       name: function (p) { return p['var']; },
-      short: function (p) { return /Volt/.test(p['var']) ? 'V' : /Ampere/.test(p['var']) ? 'A' : /Betrieb/.test(p['var']) ? 'h' : 'kWh'; },
+      short: function (p) { return /Volt/.test(p['var']) ? 'V' : /Ammeter/.test(p['var']) ? 'A' : /Hour/.test(p['var']) ? 'h' : 'kWh'; },
       data: function (p) { return p['var'] + ', DIN rail mount'; } },
     term: { cat: 'klemmen', label: 'Terminals / outlets', des: 'X', kind: 'term',
-      opts: { var: ['12-position neutral terminal block', '12-position ground terminal block (PE)', '4-pole distribution block, 125 A', 'DIN rail Schuko outlet'] }, def: { 'var': '12-position neutral terminal block' },
-      w: function (p) { return { '12-position neutral terminal block': 2, '12-position ground terminal block (PE)': 2, '4-pole distribution block, 125 A': 4, 'DIN rail Schuko outlet': 3 }[p['var']]; },
-      name: function (p) { return p['var']; },
-      short: function (p) { return /^N-/.test(p['var']) ? 'N' : /^PE/.test(p['var']) ? 'PE' : /Steckdose/.test(p['var']) ? 'OUT' : 'DB'; },
-      data: function (p) { return /Klemmenblock/.test(p.var) ? p.var + ' · Klemmleiste' : p.var; } },
+      opts: { var: ['12-position neutral terminal block', '12-position ground terminal block (PE)', '4-pole distribution block, 125 A', 'DIN rail socket outlet'] }, def: { 'var': '12-position neutral terminal block' },
+      w: function (p) { return { '12-position neutral terminal block': 2, '12-position ground terminal block (PE)': 2, '4-pole distribution block, 125 A': 4, 'DIN rail socket outlet': 3, 'DIN rail Schuko outlet': 3 }[p['var']]; },
+      name: function (p) { return p['var'].replace('Schuko outlet', 'socket outlet'); },
+      short: function (p) { return /^N-/.test(p['var']) ? 'N' : /^PE/.test(p['var']) ? 'PE' : /outlet/.test(p['var']) ? 'OUT' : 'DB'; },
+      data: function (p) { return p.var.replace('Schuko outlet', 'socket outlet'); } },
     lamp: { cat: 'klemmen', label: 'Indicator lights / push buttons', des: 'H', kind: 'lamp',
       opts: { var: ['Indicator light', 'Push button'], color: ['green', 'red', 'yellow', 'white', 'blue'] }, def: { 'var': 'Indicator light', color: 'green' },
       w: function () { return 1; },
@@ -203,7 +203,7 @@
     if (t === 'sch') return p['var'] === 'Modular contactor, 4 NO' ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
     if (t === 'spd') return /3P\+N/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : [ph, 'N'];
     if (t === 'psu') return [ph, 'N'];
-    if (t === 'meter') return /3-phasig/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : (/1-phasig/.test(p['var']) ? [ph, 'N'] : []);
+    if (t === 'meter') return /3-phase/.test(p['var']) ? ['L1', 'L2', 'L3', 'N'] : (/1-phase/.test(p['var']) ? [ph, 'N'] : []);
     if (t === 'term') return /^N-/.test(p['var']) ? ['N'] : /^PE/.test(p['var']) ? ['PE'] : [];
     if (t === 'rel' || t === 'plc' || t === 'lamp' || t === 'blank') return [];
     if (pl === '1P') return [ph];
@@ -275,7 +275,7 @@
     var S = sorted(proj), chain = [], gs = [], cur = null, other = [];
     S.forEach(function (it) {
       if (it.t === 'blank') return;
-      if (it.t === 'hs' || it.t === 'sls' || it.t === 'spd' || (it.t === 'meter' && /energie/i.test(it.p['var']))) { chain.push(it); return; }
+      if (it.t === 'hs' || it.t === 'sls' || it.t === 'spd' || (it.t === 'meter' && /energy/i.test(it.p['var']))) { chain.push(it); return; }
       if (it.t === 'fi') { cur = { fi: it, circuits: [] }; gs.push(cur); return; }
       if (isCircuit(it)) {
         if (isRcbo(it)) { gs.push({ fi: null, own: it, circuits: [it] }); cur = null; return; }
@@ -289,21 +289,24 @@
   function mono(proj) { return proj.meta.anschluss === 'einphasig'; }
   function connection(proj) { return mono(proj) ? 'SINGLE-PHASE (L1, N, PE)' : 'THREE-PHASE (L1, L2, L3, N, PE)'; }
   function network(proj) { return (proj.meta.netz || '').split(' ')[0]; }
+  // Display names for the stored grounding codes.
+  var NETS = { 'TN-C-S': 'Bonded neutral', 'TN-S': 'Separate N and ground', 'TT': 'Local ground rod', 'TN-C': 'Combined PEN' };
+  function netLabel(code) { return NETS[code] || code; }
   var QUER = { 6: 1.5, 10: 1.5, 13: 1.5, 16: 2.5, 20: 2.5, 25: 4, 32: 6, 40: 10, 50: 16, 63: 25 };
   var cables = [];
   [3, 4, 5].forEach(function (n) {
-    [1.5, 2.5, 4, 6, 10, 16, 25].forEach(function (q) { cables.push('NYM-J ' + n + '×' + nz(q) + ' mm²'); });
+    [1.5, 2.5, 4, 6, 10, 16, 25].forEach(function (q) { cables.push('Cable ' + n + '×' + nz(q) + ' mm²'); });
   });
   function cable(it) {
-    if (it.cable) return it.cable;
+    if (it.cable) return it.cable.replace(/^NYM-J /, 'Cable ');
     if (!QUER[it.p.In]) return 'Cable unspecified';
     var cores = conductors(it).includes('L2') && conductors(it).includes('L3') ? 5 : 3;
-    return 'NYM-J ' + cores + '×' + nz(QUER[it.p.In]) + ' mm²';
+    return 'Cable ' + cores + '×' + nz(QUER[it.p.In]) + ' mm²';
   }
   function purpose(it) {
     if (it.use) return it.use;
-    if (/steckdose|schuko|\bcee\b/i.test(it.lab)) return 'Outlets';
-    if (/licht|beleuchtung|leuchten/i.test(it.lab)) return 'Residential lighting';
+    if (/outlet|socket|receptacle|\bcee\b/i.test(it.lab)) return 'Outlets';
+    if (/\blight(s|ing)?\b/i.test(it.lab)) return 'Residential lighting';
     return '';
   }
   // Geldbeträge werden intern in Cent geführt. Leere Preise bleiben offen.
@@ -345,7 +348,7 @@
     var sls = proj.items.filter(function (it) { return it.t === 'sls'; });
     var breakers = proj.items.filter(function (it) { return it.t === 'ls' || isRcbo(it); });
     if (!hs.length && !sls.length) add('info', 'Check how to disconnect power', 'Document the disconnect location in the panel or upstream.');
-    if (!proj.items.some(function (it) { return it.t === 'spd'; })) add('info', 'Check surge protection', 'Review the surge protection design, including upstream SPDs, per DIN VDE 0100-443 and -534.');
+    if (!proj.items.some(function (it) { return it.t === 'spd'; })) add('info', 'Check surge protection', 'Review the surge protection design, including upstream SPDs, (IEC 60364; check your local code).');
     if (network(proj) === 'TN-C') add('warn', 'Confirm where the PEN conductor splits', 'The diagram shows separate N and PE conductors. Check the grounding system at the panel and where the PEN conductor splits.');
     g.groups.forEach(function (gr) {
       gr.circuits.forEach(function (it) {
@@ -353,10 +356,10 @@
         var fi = gr.own || gr.fi, use = purpose(it), id = marks[it.id];
         var socket = use === 'Outlets', lighting = use === 'Residential lighting';
         if ((!fi || fi.p.mA > 30) && (socket || lighting || (!use && it.p.In <= 32))) {
-          var text = socket ? 'General-access outlets rated up to 32 A require an RCD rated at 30 mA or less.' :
-            lighting ? 'Residential lighting circuits require an RCD rated at 30 mA or less.' :
+          var text = socket ? 'General-access outlets rated up to 32 A usually call for 30 mA additional protection (IEC 60364 practice).' :
+            lighting ? 'Residential lighting circuits usually call for 30 mA additional protection (IEC 60364 practice).' :
             'Circuit use is unspecified. Check whether this outgoing circuit needs additional protection.';
-          add(lighting || (socket && it.p.In <= 32) ? 'warn' : 'info', id + ' · Check additional protection', text + ' RCD assignment in the diagram: ' + (fi ? marks[fi.id] + ', ' + fi.p.mA + ' mA.' : 'no RCD.') + ' DIN VDE 0100-410.');
+          add(lighting || (socket && it.p.In <= 32) ? 'warn' : 'info', id + ' · Check additional protection', text + ' RCD assignment in the diagram: ' + (fi ? marks[fi.id] + ', ' + fi.p.mA + ' mA.' : 'no RCD.') + ' Check your local code.');
         }
         if (gr.fi && it.p.In > gr.fi.p.In) add('warn', id + ' · Check the RCD current rating', 'The outgoing circuit has a higher current rating than ' + marks[gr.fi.id] + '. Check the overload protection of the RCD.');
         if (gr.fi && !conductors(it).filter(function (c) { return /^L/.test(c); }).every(function (c) { return conductors(gr.fi).includes(c); })) add('warn', id + ' · Check the phase assignment', 'The assigned RCD doesn\'t carry all the line conductors planned for this circuit.');
@@ -365,21 +368,21 @@
           if (section && Number(section[1].replace(',', '.')) < QUER[it.p.In]) add('info', id + ' · Check the conductor cross-section', 'The selected cross-section is below the typical design value for ' + it.p.In + ' A. Determine Iz for the actual installation conditions.');
         }
         if (it.iz != null && it.p.In > it.iz) add('warn', id + ' · Protection rating exceeds Iz', it.p.In + ' A exceeds the specified ampacity of ' + nz(it.iz) + ' A. Check the cable and protective device.');
-        var cores = it.cable && /^NYM-J (\d+)×/.exec(it.cable);
+        var cores = it.cable && /^(?:NYM-J|Cable) (\d+)×/.exec(it.cable);
         var required = conductors(it).length + 1;
         if (cores && Number(cores[1]) < required) add('warn', id + ' · Check the conductor count', 'The selected cable has too few conductors for the planned live conductors and the ground conductor.');
       });
       if (gr.fi && gr.circuits.length > 6) add('info', marks[gr.fi.id] + ' · Check continuity of service', gr.circuits.length + ' outgoing circuits are assigned to this RCD based on device position. Review how the circuits are grouped.');
     });
-    proj.items.filter(function (it) { return it.t === 'term' && /Steckdose/.test(it.p.var); }).forEach(function (it) {
-      add('info', marks[it.id] + ' · Panel outlet', 'On site, identify the protected circuit that supplies the outlet. Verify its 30 mA additional protection. The diagram shows no circuit assignment for this accessory.');
+    proj.items.filter(function (it) { return it.t === 'term' && /outlet/.test(it.p.var); }).forEach(function (it) {
+      add('info', marks[it.id] + ' · Panel outlet', 'On site, identify the protected circuit that supplies the outlet. Verify its additional (RCD) protection against your local code. The diagram shows no circuit assignment for this accessory.');
     });
     if (breakers.some(function (it) { return it.iz == null; })) add('info', 'Ampacity unspecified', 'Determine Iz for the selected cross-section based on the installation method, cable grouping, temperature, and number of current-carrying conductors. Enter Iz for the outgoing circuit. Also check voltage drop and disconnection requirements (IEC 60364; check your local code).');
     sls.forEach(function (it) {
       if (!breakers.length) return;
       var critical = breakers.filter(function (b) { return b.p.In >= it.p.In; });
-      add(critical.length ? 'warn' : 'info', marks[it.id] + ' · Check coordination between the SLS and the breaker',
-        (critical.length ? 'The outgoing circuit current equals or exceeds the SLS current rating. ' : '') + 'Use the expected short-circuit current to check the device pair in the manufacturer\'s selective coordination table.');
+      add(critical.length ? 'warn' : 'info', marks[it.id] + ' · Check coordination between the selective main breaker and the breaker',
+        (critical.length ? 'The outgoing circuit current equals or exceeds the selective main breaker rating. ' : '') + 'Use the expected short-circuit current to check the device pair in the manufacturer\'s selective coordination table.');
     });
     if (mono(proj)) {
       var tri = proj.items.filter(function (it) { return conductors(it).includes('L2') && conductors(it).includes('L3'); });
@@ -425,7 +428,7 @@
   }
 
   G.SQ = { TE: TE, FAM: FAM, CATS: CATS, POLTXT: POLTXT, spec: spec, search: search, allVariants: allVariants,
-    mono: mono, network: network, connection: connection, cables: cables, purpose: purpose, isRcbo: isRcbo,
+    mono: mono, network: network, netLabel: netLabel, connection: connection, cables: cables, purpose: purpose, isRcbo: isRcbo,
     priceCents: priceCents, money: money, total: total, conductors: conductors, isCircuit: isCircuit, newProject: newProject, sorted: sorted, itemW: itemW, fits: fits, firstFree: firstFree,
     addItem: addItem, designators: designators, groups: groups, cable: cable, bom: bom, usage: usage, checks: checks, phaseLoad: phaseLoad,
     autoPhase: autoPhase, sample: sample, newId: newId, nz: nz, isSinglePh: isSinglePh };

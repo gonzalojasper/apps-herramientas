@@ -185,7 +185,7 @@
     var des = SQ.designators(proj), colW = o.large ? 108 : 90, gapG = 30, x0 = 76, s = '', y = 44;
     var cols = segs.reduce(function (a, sg) { return a + Math.max(1, sg.c.length); }, 0), W = Math.max(520, x0 + 40 + cols * colW + segs.length * gapG + 20), H;
     // Einspeisung / Kette
-    s += t('Incoming supply', x0, 14, 11, { a: 'middle', w: 700 }) + t(SQ.network(proj), x0, 26, 8.5, { a: 'middle', c: '#444' });
+    s += t('Incoming supply', x0, 14, 11, { a: 'middle', w: 700 }) + t(SQ.netLabel(SQ.network(proj)), x0, 26, 8.5, { a: 'middle', c: '#444' });
     var yy = 34;
     if (first) {
       s += '<line x1="' + x0 + '" y1="' + yy + '" x2="' + x0 + '" y2="' + (yy + 8) + '" stroke="#111" stroke-width="1.4"/>';
@@ -281,7 +281,7 @@
   function housingSVG(it) {
     var s = '<rect x="1" y="1" width="238" height="64" fill="#F0F3F5" stroke="#657383"/>';
     s += t('Meter enclosure · section layout (schematic)', 7, 12, 7, { w: 700 });
-    [[7, 79, 'Meter section', it.p.var], [90, 51, 'Space for APZ', 'Communications'], [145, 88, 'Distribution section', 'DIN rails']].forEach(function (cell) {
+    [[7, 79, 'Meter section', String(it.p.var).replace('BKE-I for eHZ', 'Electronic meter mount')], [90, 51, 'Aux space', 'Communications'], [145, 88, 'Distribution section', 'DIN rails']].forEach(function (cell) {
       s += '<rect x="' + cell[0] + '" y="18" width="' + cell[1] + '" height="38" fill="#FFF" stroke="#85909C"/>';
       s += t(cell[2], cell[0] + 3, 34, 6.6, { w: 700 }) + t(cell[3], cell[0] + 3, 45, 5.7);
     });
@@ -376,7 +376,7 @@
     splitLines(m.objekt || 'Project', 260, 8).forEach(function (line, i) { body += t(line, 16, 34 + 10 * i, 8, { c: '#fff', w: 700 }); });
     body += t('Electrical Panel Documentation', 16, 55, 4, { c: '#fff' });
     var fields = [['Customer', m.kunde], ['Address', m.adresse], ['Prepared by', m.bearbeiter], ['Date', m.datum],
-      ['System grounding type', SQ.network(proj)], ['Connection type', SQ.connection(proj)], ['Distribution section', proj.rails + ' rows × ' + proj.te + ' modules'],
+      ['System grounding type', SQ.netLabel(SQ.network(proj)) + ' (check your local code)'], ['Connection type', SQ.connection(proj)], ['Distribution section', proj.rails + ' rows × ' + proj.te + ' modules'],
       ['Space used', SQ.nz(u.used) + ' of ' + u.cap + ' modules']];
     var y = 68;
     fields.forEach(function (kv) {
@@ -402,7 +402,7 @@
       sheet('Circuit diagram', heading('Single-line diagram', 'Device position determines RCD assignment. * Suggested cable. Have a licensed electrician verify the sizing.') + inner(diagram.svg, 12, 30, 273, 144));
     });
     var circuits = SQ.sorted(proj).filter(SQ.isCircuit);
-    table('Circuit schedule', '* Typical cable choice. Have a licensed electrician check the conductor cross-section and installation conditions.', true,
+    table('Circuit schedule', '* Typical cable choice. Have a licensed electrician check the conductor cross-section and installation conditions. Check your local code.', true,
       ['Panel device', 'Circuit name', 'Cable type and conductor cross-section'], [61, 63, 58],
       circuits.map(function (it) { return [des[it.id] + '  ' + SQ.spec(it.t, it.p).name, it.lab || '–', SQ.cable(it) + (it.cable || !it.p.In ? '' : '*')]; }));
     if (plan.other.length) table('Other devices', 'Equipment and accessories omitted from the single-line diagram.', true,
