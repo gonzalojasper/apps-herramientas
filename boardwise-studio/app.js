@@ -293,7 +293,7 @@
         (r.cents == null ? '' : SQ.money(r.cents)) + '"></td><td class="n">' + SQ.money(r.cents == null ? null : r.cents * r.n) + '</td></tr>';
     }).join('') + '</tbody><tfoot><tr><th colspan="4">Total for priced items</th><td class="n">$' + SQ.money(SQ.total(bom)) + '</td></tr></tfoot></table></div><p class="mut">The unit price applies to every device in the item. You can also change prices on the device itself.</p>' : '<p>No devices yet.</p>') + '</div>';
     h += '<div class="row2"><button class="btn pri" id="lPdf">Export PDF</button><button class="btn dark" id="lWa">Share via WhatsApp</button></div>';
-    h += '<div class="box"><h3>Quote with your logo</h3><p class="mut" style="margin:0 0 8px">Use the Business Pack to turn this parts list into a quote with your prices.</p><a class="btn dark" id="lPro" style="text-decoration:none" target="_blank" rel="noopener" href="' + proUrl() + '">Open in Business Pack</a></div>';
+    // en-US: sin el recuadro del Business Pack (abre una pagina en aleman)
     h += '<div class="note"><b>Note:</b> Boardwise Studio helps you plan and document electrical panels. Have a licensed electrician handle electrical work, design to your local code, test the installation, and sign off on it. Module widths (modules) and device specifications are typical values. Check the manufacturer\'s data sheet before you buy. In the US and Canada, residential and commercial wiring follows the NEC (NFPA 70) or the CEC and your local authority having jurisdiction (AHJ). Voltages, wire colors, breaker types and sizes differ from the 230/400 V IEC practice shown here. Check your local code and have a licensed electrician verify any work.</div>';
     $('#liste').innerHTML = h;
     $('#liste').onchange = function (e) {
