@@ -231,7 +231,7 @@
       var yEnd = yBus + 12;
       if (gr.fi) {
         s += symbol('rcd', sg.cx, yBus + 12, gr.fi.p.poles);
-        var caption = (des[gr.fi.id] || '') + ' FI ' + gr.fi.p.In + ' A / ' + gr.fi.p.mA + ' mA · ' + gr.fi.p.rt + (sg.cont ? ' (Forts.)' : '');
+        var caption = (des[gr.fi.id] || '') + ' RCD ' + gr.fi.p.poles + ' ' + gr.fi.p.In + ' A / ' + gr.fi.p.mA + ' mA · Type ' + gr.fi.p.rt + (sg.cont ? ' (cont.)' : '');
         var labelWidth = Math.min(sg.w / 2 + gapG - 19, W - sg.cx - 24);
         var fiLines = splitLines(caption, labelWidth, 8.5).concat(splitLines(gr.fi.lab, labelWidth, 8.5));
         fiLines.forEach(function (line, i) { s += t(line, sg.cx + 18, yBus + 19 + i * 10, 8.5, { w: 700 }); });
