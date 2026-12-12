@@ -173,3 +173,6 @@ select.fld{appearance:auto}
 #cats{flex-wrap:wrap;overflow:visible}
 #cats button{padding:0 11px}
 @media(max-width:899px){.tray:not(.min){height:44%}.tray.big:not(.min){height:64%}.tray.min{height:auto}}
+
+.ib.txt .lb{margin-left:6px;font-weight:700;font-size:14px}.ib.txt{display:inline-flex;align-items:center;justify-content:center}.bar .ib.bad{color:var(--red)}
+@media(max-width:420px){.ib.txt .lb{font-size:12.5px;margin-left:4px}.ib.txt{padding:0 8px}}

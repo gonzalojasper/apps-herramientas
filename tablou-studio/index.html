@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -40,8 +40,9 @@
             <button class="ib" id="zIn" aria-label="Mărește"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
             <button class="ib txt" id="zFit">Încadrează</button>
             <span class="sp"></span>
-            <button class="ib" id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button>
-            <button class="ib" id="redo" aria-label="Refă"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg></button>
+            <button class="ib txt bad" id="del" aria-label="Șterge aparatul selectat" disabled><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="lb">Șterge</span></button>
+            <button class="ib txt" id="undo" aria-label="Anulează"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span class="lb">Anulează</span></button>
+            <button class="ib txt" id="redo" aria-label="Refă"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/></svg><span class="lb">Refă</span></button>
           </div>
           <div class="canvas" id="canvas"><div id="cab"></div></div>
           <div class="hint" id="hint"></div>
@@ -71,11 +72,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 </div>
-<script src="lib.js?v=6"></script>
+<script src="lib.js?v=7"></script>
 <script src="render.js?v=10"></script>
 <script src="pdf.js?v=2"></script>
 <script src="sim.js?v=1"></script>
 <script src="content.js?v=2"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

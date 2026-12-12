@@ -196,7 +196,8 @@
       if (cat && cat !== 'all') return all.filter(function (v) { return v.cat === cat; }).slice(0, 60);
       return POP.map(function (a) { return spec(a[0], Object.assign({}, FAM[a[0]].def, a[1])); });
     }
-    var toks = q.toLowerCase().split(/\s+/).map(norm).filter(Boolean);
+    var AL = { rcd: 'diferential', residual: 'diferential', differential: 'diferential', fi: 'diferential', ddr: 'diferential' };
+    var toks = q.toLowerCase().split(/\s+/).map(function (t) { return norm(AL[t] || t); }).filter(Boolean);
     var res = all.filter(function (v) {
       if (cat && cat !== 'all' && v.cat !== cat) return false;
       var hay = norm(v.name + ' ' + v.data);

@@ -82,7 +82,8 @@
     $('#cab').innerHTML = R.cabinetSVG(P, { zoom: zoom, sel: sel, slots: false });
     var u = SQ.usage(P);
     $('#hint').textContent = P.items.length ? '' : 'Gol. Atinge un aparat sau trage-l pe o șină DIN.';
-    $('#undo').disabled = !hist.length; $('#redo').disabled = !redo.length;
+    $('#undo').disabled = !hist.length; $('#redo').disabled = !redo.length; $('#del').disabled = !(sel && byId(sel));
+    if (P.items.length) $('#hint').textContent = sel ? 'Aparat selectat: „Șterge” îl scoate, „Anulează” revine un pas.' : 'Atinge un aparat ca să-l muți sau să-l ștergi. „Anulează” revine oricând un pas.';
   }
   function fitZoom() { var cv = $('#canvas'), D = R.dims(P); zoom = Math.max(0.5, Math.min(3, (cv.clientWidth - 28) / D.W)); renderCanvas(); }
 
@@ -391,7 +392,7 @@
     });
   }
   function welcome() {
-    openModal('<h2>Bine ai venit în Tablou Studio</h2><p>Construiește tabloul din tipuri reale de aparate: atinge un aparat ca să îl adaugi, ține apăsat și trage ca să îl așezi exact. De aici rezultă vederea tabloului, schema monofilară, lista de materiale și PDF-ul.</p><div class="note"><b>Important:</b> Tablou Studio este un ajutor de proiectare și documentare și nu înlocuiește electricianul autorizat. Dimensionarea, verificarea și recepția conform I7-2011 revin întotdeauna specialistului.</div><p class="mut" style="font-size:13.5px">Un proiect exemplu (casă) este deja încărcat. Toate proiectele rămân pe dispozitivul tău.</p><div class="row2"><button class="btn pri" id="wOk">Începem</button></div>', function (sh) { sh.onclick = function (e) { if (e.target.id === 'wOk') { DB.seen = true; save(); closeModal(); } }; });
+    openModal('<h2>Bine ai venit în Tablou Studio</h2><p>Construiește tabloul din tipuri reale de aparate: atinge un aparat ca să îl adaugi, ține apăsat și trage ca să îl așezi exact. De aici rezultă vederea tabloului, schema monofilară, lista de materiale și PDF-ul.</p><div class="box"><h3>Primii pași</h3><ol style="margin:6px 0 0 18px;padding:0;line-height:1.5"><li><b>Adaugă:</b> atinge un aparat din bibliotecă (jos). Caută „RCCB”, „RCBO”, „diferențial” sau „B16”.</li><li><b>Mută:</b> ține apăsat și trage, sau atinge aparatul și folosește săgețile.</li><li><b>Șterge / Anulează:</b> butoanele <b>Șterge</b> și <b>Anulează</b> sunt sus, deasupra tabloului.</li><li><b>Verifică:</b> vezi schema, lista de materiale și PDF-ul din meniu.</li></ol></div><div class="note"><b>Important:</b> Tablou Studio este un ajutor de proiectare și documentare și nu înlocuiește electricianul autorizat. Dimensionarea, verificarea și recepția conform I7-2011 revin întotdeauna specialistului.</div><p class="mut" style="font-size:13.5px">Un proiect exemplu (casă) este deja încărcat. Toate proiectele rămân pe dispozitivul tău.</p><div class="row2"><button class="btn pri" id="wOk">Începem</button></div>', function (sh) { sh.onclick = function (e) { if (e.target.id === 'wOk') { DB.seen = true; save(); closeModal(); } }; });
   }
 
   /* ---------- Export ---------- */
@@ -441,6 +442,7 @@
     $('#zOut').onclick = function () { zoom = Math.max(0.5, zoom / 1.2); renderCanvas(); };
     $('#zFit').onclick = fitZoom;
     $('#undo').onclick = undo; $('#redo').onclick = redoFn;
+    $('#del').onclick = function () { var it = sel && byId(sel); if (!it) return; commit(function () { P.items = P.items.filter(function (o) { return o.id !== it.id; }); sel = null; }); toast('Aparat șters. Apasă „Anulează” ca să-l readuci.'); };
     $('#btnPdf').onclick = function () { exportPdf(false); };
     $('#btnProj').onclick = projList; $('#btnMeta').onclick = function () { metaModal(false); };
     $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') closeModal(); });
