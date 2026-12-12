@@ -3,7 +3,7 @@
   'use strict';
   var TE = 17.5; // mm pro Teilungseinheit
 
-  var POLTXT = { '1P': '1-polig', '1P+N': '1+N-polig', '2P': '2-polig', '3P': '3-polig', '3P+N': '3+N-polig', '4P': '4-polig' };
+  var POLTXT = { '1P': '1-pole', '1P+N': '1+N-pole', '2P': '2-pole', '3P': '3-pole', '3P+N': '3+N-pole', '4P': '4-pole' };
   var nz = function (n) { return String(n); };
 
   /* Gerätefamilien. opts = wählbare Eigenschaften, def = Standard, w = Breite in TE (typische Herstellerwerte). */
@@ -92,8 +92,8 @@
       def: { 'var': 'Impulse relay, 1 NO' },
       w: function (p) { return { 'Impulse relay, 1 NO': 1, 'Impulse relay, 2 NO': 2, 'Stairwell timer': 2, 'Multifunction timer relay': 1, 'Interface relay, 1 changeover contact, 24 V': 1, 'Interface relay, 2 changeover contacts, 24 V': 1, 'Digital time switch': 2, 'Dusk switch': 2 }[p['var']]; },
       name: function (p) { return p['var']; },
-      short: function (p) { return p['var'].replace('Impulse relay', 'SSch').replace('Interface relay', 'KR').replace('Stairwell timer', 'TLZ').replace('Multifunction timer relay', 'ZR').replace('Digital time switch', 'UHR').replace('Dusk switch', 'DÄM'); },
-      data: function (p) { return p['var'] === 'Digital time switch' ? 'DIN rail digital time switch' : p['var'] + ' (Hutschienenmontage)'; } },
+      short: function (p) { return p['var'].replace('Impulse relay', 'IR').replace('Interface relay', 'IFR').replace('Stairwell timer', 'STT').replace('Multifunction timer relay', 'MTR').replace('Digital time switch', 'CLK').replace('Dusk switch', 'DUSK').split(',')[0]; },
+      data: function (p) { return p['var'] === 'Digital time switch' ? 'DIN rail digital time switch' : p['var'] + ', DIN rail mount'; } },
     psu: { cat: 'auto', label: '24 V DC power supply', des: 'G', kind: 'psu',
       opts: { A: [1.3, 2.5, 5, 10] }, def: { A: 2.5 },
       w: function (p) { return { 1.3: 2, 2.5: 3, 5: 4, 10: 6 }[p.A]; },
@@ -116,7 +116,7 @@
       opts: { var: ['12-position neutral terminal block', '12-position ground terminal block (PE)', '4-pole distribution block, 125 A', 'DIN rail Schuko outlet'] }, def: { 'var': '12-position neutral terminal block' },
       w: function (p) { return { '12-position neutral terminal block': 2, '12-position ground terminal block (PE)': 2, '4-pole distribution block, 125 A': 4, 'DIN rail Schuko outlet': 3 }[p['var']]; },
       name: function (p) { return p['var']; },
-      short: function (p) { return /^N-/.test(p['var']) ? 'N' : /^PE/.test(p['var']) ? 'PE' : /Steckdose/.test(p['var']) ? 'SD' : 'VB'; },
+      short: function (p) { return /^N-/.test(p['var']) ? 'N' : /^PE/.test(p['var']) ? 'PE' : /Steckdose/.test(p['var']) ? 'OUT' : 'DB'; },
       data: function (p) { return /Klemmenblock/.test(p.var) ? p.var + ' · Klemmleiste' : p.var; } },
     lamp: { cat: 'klemmen', label: 'Indicator lights / push buttons', des: 'H', kind: 'lamp',
       opts: { var: ['Indicator light', 'Push button'], color: ['green', 'red', 'yellow', 'white', 'blue'] }, def: { 'var': 'Indicator light', color: 'green' },
@@ -374,7 +374,7 @@
     proj.items.filter(function (it) { return it.t === 'term' && /Steckdose/.test(it.p.var); }).forEach(function (it) {
       add('info', marks[it.id] + ' · Panel outlet', 'On site, identify the protected circuit that supplies the outlet. Verify its 30 mA additional protection. The diagram shows no circuit assignment for this accessory.');
     });
-    if (breakers.some(function (it) { return it.iz == null; })) add('info', 'Ampacity unspecified', 'Determine Iz for the selected cross-section based on the installation method, cable grouping, temperature, and number of current-carrying conductors. Enter Iz for the outgoing circuit. Also check voltage drop and disconnection requirements (DIN VDE 0100-430 and -520).');
+    if (breakers.some(function (it) { return it.iz == null; })) add('info', 'Ampacity unspecified', 'Determine Iz for the selected cross-section based on the installation method, cable grouping, temperature, and number of current-carrying conductors. Enter Iz for the outgoing circuit. Also check voltage drop and disconnection requirements (IEC 60364; check your local code).');
     sls.forEach(function (it) {
       if (!breakers.length) return;
       var critical = breakers.filter(function (b) { return b.p.In >= it.p.In; });

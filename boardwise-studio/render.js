@@ -408,7 +408,7 @@
     if (plan.other.length) table('Other devices', 'Equipment and accessories omitted from the single-line diagram.', true,
       ['Device ID', 'Device', 'Description / function'], [28, 81, 73],
       plan.other.map(function (it) { return [des[it.id] || '–', SQ.spec(it.t, it.p).name, it.lab || '–']; }));
-    table('Bill of materials (BOM)', 'Unit list prices are in euros. The total includes every item with a listed price.', false,
+    table('Bill of materials (BOM)', 'Unit list prices are in US dollars ($). The total includes every item with a listed price.', false,
       ['Item', 'Qty.', 'Panel name', 'Specifications', 'Manufacturer / order no.', 'List price ($)', 'Amount ($)'], [12, 12, 54, 73, 48, 34, 35],
       bom.map(function (r) { return [r.pos, r.n, r.name, r.data, [r.hs, r.bn].filter(Boolean).join(' · ') || '–', SQ.money(r.cents), SQ.money(r.cents == null ? null : r.cents * r.n)]; }),
       'Total for priced items: ' + '$' + SQ.money(SQ.total(bom)));
