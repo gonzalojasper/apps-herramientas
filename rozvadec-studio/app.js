@@ -291,7 +291,7 @@
   var wTab = 'protokoll';
   function chk(id) { return !!K.chk[id]; }
   function renderWissen() {
-    var C = window.SQC, h = '<h2>Návody na stavbu</h2><div class="seg" id="wSeg">' + [['protokoll', 'Hledání závad'], ['fehler', '23 častých chyb'], ['plan', 'Plán na 90 dní'], ['ref', 'Reference']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
+    var C = window.SQC, h = '<h2>Návody na stavbu</h2><div class="seg" id="wSeg">' + [['protokoll', 'Hledání závad'], ['fehler', '23 častých chyb'], ['plan', 'Plán na 90 dní'], ['ref', 'Reference'], ['cert', 'Certifikát']].map(function (a) { return '<button data-t="' + a[0] + '" class="' + (a[0] === wTab ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>';
     if (wTab === 'protokoll') {
       h += '<p>Najdi příčinu závady v 7 krocích. Odškrtávej, co už máš zkontrolované.</p>';
       C.protokoll.forEach(function (s, i) {
@@ -308,6 +308,8 @@
         h += '<div class="step"><h3><i>' + (i + 1) + '.</i> týden · ' + esc(w[0]) + '</h3><div class="bd">' + w[1].map(function (t, j) { var id = 'pl' + i + '_' + j; return '<label class="todo' + (chk(id) ? ' done' : '') + '"><input type="checkbox" data-id="' + id + '"' + (chk(id) ? ' checked' : '') + '><span>' + esc(t) + '</span></label>'; }).join('') + '</div></div>';
       });
       h += '<div class="row2"><button class="btn" id="wReset" data-p="pl">Restartuj plán</button></div>';
+    } else if (wTab === 'cert') {
+      h += '<div class="box"><h3>Potvrzení o absolvování</h3><p>Napiš své jméno a stáhni si potvrzení v PDF. Potvrzení o absolvování není úřední osvědčení.</p><label class="grp" for="cName">Tvoje celé jméno</label><input class="fld" id="cName" maxlength="48" placeholder="Jméno a příjmení" value="' + esc(K.certName || '') + '"><div class="row2" style="margin-top:12px"><button class="btn pri" id="cPdf">Stáhnout potvrzení (PDF)</button></div></div>';
     } else {
       var N = SQ.allVariants().length;
       h += '<div class="box"><h3>Barvy vodičů</h3>' + C.farben.map(function (f) { return '<div class="sw"><i style="background:' + (f[0] === 'PE' ? 'repeating-linear-gradient(45deg,#E9C500 0 6px,#1E9B49 6px 12px)' : f[2]) + '"></i><b style="width:30px">' + f[0] + '</b><span>' + f[1] + ' · ' + f[3] + '</span></div>'; }).join('') + '</div>';
@@ -317,6 +319,27 @@
     }
     h += '<p class="foot">Tyto poznámky slouží jako reference. Řiď se souborem ČSN 33 2000 (HD 60364), technickými listy výrobců a postupy své firmy. Projekt si nech zkontrolovat elektrikářem s příslušnou odbornou způsobilostí.</p>';
     $('#wissen').innerHTML = h;
+  }
+
+  function certSVG(name) {
+    var t = function (s, y, fs, w, c) { return '<text x="148.5" y="' + y + '" font-size="' + fs + '" font-family="Arial,Helvetica,sans-serif" font-weight="' + (w || 400) + '" fill="' + (c || '#111') + '" text-anchor="middle">' + R.esc(s) + '</text>'; };
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 297 210" width="1754" height="1240"><rect width="297" height="210" fill="#fff"/><rect x="10" y="10" width="277" height="190" fill="none" stroke="#E8590C" stroke-width="2"/><rect x="14" y="14" width="269" height="182" fill="none" stroke="#10151C" stroke-width=".5"/>' +
+      t('ROZVÁDĚČ STUDIO', 40, 6, 700, '#E8590C') + t('POTVRZENÍ O ABSOLVOVÁNÍ', 62, 13, 700) + t('Toto potvrzení získává', 84, 5, 400, '#5b6270') + t(name, 106, 11, 700) +
+      '<line x1="73" y1="113" x2="224" y2="113" stroke="#111" stroke-width=".4"/>' + t('za práci s aplikací Rozváděč Studio a jejími pěti bonusy:', 128, 4.6) +
+      t('simulátor stykačů, knihovna přístrojů, hledání poruch, 23 častých chyb a plán na 90 dní.', 137, 4.6) + t('Datum: ' + SQ.formatDate(todayISO()), 160, 5, 700) +
+      t('Nejde o úřední osvědčení ani o doklad o odborné způsobilosti v elektrotechnice.', 184, 3.8, 400, '#5b6270') + '</svg>';
+  }
+  function todayISO() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function certPdf() {
+    var name = ($('#cName').value || '').trim();
+    if (!name) { toast('Nejdřív napiš své jméno.'); $('#cName').focus(); return; }
+    K.certName = name; saveK(); toast('Generuji PDF…');
+    var file = 'Potvrzeni_' + slug(name) + '.pdf';
+    window.SQPDF.make([certSVG(name)], 'Potvrzení o absolvování').then(function (blob) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      window.__lastCert = { name: file, size: blob.size }; toast('Potvrzení je stažené.');
+    }).catch(function (e) { toast('Chyba při generování PDF: ' + e.message); });
   }
 
   /* ---------- Proyectos y datos ---------- */
@@ -415,7 +438,7 @@
     $('#btnProj').onclick = projList; $('#btnMeta').onclick = function () { metaModal(false); };
     $('#modal').addEventListener('click', function (e) { if (e.target.id === 'modal') closeModal(); });
     $('#trayGrab').onclick = function () { $('#tray').classList.toggle('min'); };
-    $('#wissen').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.parentElement.id === 'wSeg') { wTab = b.dataset.t; renderWissen(); } else if (b.id === 'wReset') { var p = b.dataset.p; Object.keys(K.chk).forEach(function (k) { if (k.indexOf(p) === 0) delete K.chk[k]; }); saveK(); renderWissen(); } });
+    $('#wissen').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.parentElement.id === 'wSeg') { wTab = b.dataset.t; renderWissen(); } else if (b.id === 'cPdf') { certPdf(); } else if (b.id === 'wReset') { var p = b.dataset.p; Object.keys(K.chk).forEach(function (k) { if (k.indexOf(p) === 0) delete K.chk[k]; }); saveK(); renderWissen(); } });
     $('#wissen').addEventListener('change', function (e) { var i = e.target; if (i.dataset.id) { if (i.checked) K.chk[i.dataset.id] = 1; else delete K.chk[i.dataset.id]; saveK(); i.closest('.todo').classList.toggle('done', i.checked); if (wTab === 'plan') { var s = $('#wissen .prog'); renderWissen(); } } });
     document.addEventListener('keydown', function (e) {
       var tg = e.target.tagName; if (tg === 'INPUT' || tg === 'SELECT' || tg === 'TEXTAREA') return;

@@ -1,4 +1,4 @@
-const V = 'rozv.cz-v2';
+const V = 'rozv.cz-v3';
 const FILES = ['./','index.html','styles.css?v=1','lib.js?v=3','render.js?v=4','pdf.js?v=2','sim.js?v=3','content.js?v=5','app.js?v=6','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/figtree.woff2','fonts/bricolage-grotesque.woff2'];
 
 self.addEventListener('install', event => {
