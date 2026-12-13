@@ -1,5 +1,5 @@
-const V = 'elst.hu-v1';
-const FILES = ['./','index.html','styles.css?v=1','lib.js?v=3','render.js?v=4','pdf.js?v=2','sim.js?v=2','content.js?v=5','app.js?v=6','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/figtree.woff2','fonts/bricolage-grotesque.woff2'];
+const V = 'elst.hu-v2';
+const FILES = ['./','index.html','styles.css?v=1','lib.js?v=3','render.js?v=4','pdf.js?v=2','sim.js?v=3','content.js?v=5','app.js?v=6','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','fonts/figtree.woff2','fonts/bricolage-grotesque.woff2'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(V).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));

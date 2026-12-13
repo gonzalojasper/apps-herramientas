@@ -58,7 +58,7 @@
           r.push([!S.crash, 'Ha hátraforgás közben előremenetet kapcsolsz, a két mágneskapcsoló nem húz be egyszerre']);
           return r;
         },
-        warn: function (S) { return S.crash ? 'Rövidzárlat. K1 és K2 egyszerre húzott be. Az irányváltó érintkezők két fázist zártak volna össze a főáramkörben. Ellenőrizd a reteszelést. Mindkét tekercset sorba kell kötni a másik mágneskapcsoló bontóérintkezőjével. Nyomd meg az „Visszaállítás” gombot.' : ''; } },
+        warn: function (S) { return S.crash ? 'Rövidzárlat. K1 és K2 egyszerre húzott be. Az irányváltó érintkezők két fázist zártak volna össze a főáramkörben. Ellenőrizd a reteszelést. Mindkét tekercset sorba kell kötni a másik mágneskapcsoló bontóérintkezőjével. Nyomd meg a „Visszaállítás” gombot.' : ''; } },
       { id: 'sd', name: 'Csillag–delta indítás időrelével', info: 'K1 a hálózati, K2 a csillag-, K3 a delta-mágneskapcsoló. Indítás után a T1 időrelé 3 s késleltetéssel csillagból deltába kapcsol. A reteszelést K2 és K3 bontóérintkezői adják.',
         inputs: [{ k: 'S2', lab: 'Indítsd (S2)', kind: 'push' }, { k: 'S1', lab: 'Állítsd le (S1)', kind: 'push' }, { k: 'F1', lab: 'Oldd ki az F1-et', kind: 'toggle' }],
         lamps: [{ k: 'K1', lab: 'Hálózat K1' }, { k: 'K2', lab: 'Csillag K2' }, { k: 'K3', lab: 'Delta K3' }], faults: [['', 'Nincs hiba'], ['nolock', 'Hiányzik a reteszelés K2 és K3 között'], ['noT1', 'A T1 időrelé nincs bekötve (a motor csillagban marad)']],
@@ -82,7 +82,7 @@
           r.push([!S.q('K1') && !S.q('K2') && !S.q('K3'), 'Az S1 megnyomására minden mágneskapcsoló elenged']);
           return r;
         },
-        warn: function (S) { return S.crash ? 'Rövidzárlat. K2 (csillag) és K3 (delta) egyszerre húzott be. Átkapcsoláskor nem működött a reteszelés. Nyomd meg az „Visszaállítás” gombot.' : ''; } }
+        warn: function (S) { return S.crash ? 'Rövidzárlat. K2 (csillag) és K3 (delta) egyszerre húzott be. Átkapcsoláskor nem működött a reteszelés. Nyomd meg a „Visszaállítás” gombot.' : ''; } }
     ];
   }
 
