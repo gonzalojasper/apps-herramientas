@@ -200,7 +200,7 @@
     var toks = q.replace(/(\d)\s+(mA|kA|A|V|P)\b/gi, '$1$2').toLowerCase().split(/\s+/).map(norm).filter(Boolean);
     var res = all.filter(function (v) {
       if (cat && cat !== 'all' && v.cat !== cat) return false;
-      var hay = norm(v.name + ' ' + v.data);
+      var hay = norm(v.name + ' ' + v.data + (v.name.indexOf('ΔΔΡ') >= 0 ? ' ρελέ διαρροής αντιηλεκτροπληξιακό διαφορικό' : ''));
       return toks.every(function (t) { return hay.indexOf(t) >= 0; });
     });
     return res.slice(0, 80);

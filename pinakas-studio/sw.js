@@ -1,4 +1,4 @@
-const V = 'pinakas.gr-v1';
+const V = 'pinakas.gr-v2';
 const FILES = ['./','index.html','styles.css?v=2','lib.js?v=3','render.js?v=4','pdf.js?v=2','sim.js?v=3','content.js?v=5','app.js?v=6','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 
 self.addEventListener('install', event => {
