@@ -295,8 +295,7 @@
     s += '<rect x="16" y="168" width="94" height="22" fill="#FFF4EC" stroke="#E8590C" stroke-width=".4"/>' + T('Poznámka', 19, 172, 3, { w: 700 }) +
       T('Návrh vychází ze souboru ČSN 33 2000 (HD 60364) a', 19, 176, 2.6) +
       T('nařízení vlády č. 194/2022 Sb. Platné znění si ověř s revizním technikem.', 19, 180, 2.6) +
-      T('Platné znění si ověř s revizním technikem.', 19, 184, 2.6) +
-      T('Výpočty, kontrolu i převzetí svěř elektrikáři s odbornou způsobilostí.', 19, 188, 2.6);
+      T('Výpočty, kontrolu i převzetí svěř elektrikáři s odbornou způsobilostí.', 19, 184, 2.6);
     pages.push(wrap(s));
     // 2 vue du coffret
     s = frame(proj, 2, N, 'Pohled na rozvodnici') + T('POHLED NA ROZVODNICI', 14, 18, 4, { w: 700 }) + T('Uspořádání DIN lišt a barvy vodičů: ' + (SQ.isMono(proj) ? 'L hnědá' : 'L1 hnědá · L2 černá · L3 šedá') + ' · N modrá · PE zelenožlutá', 14, 24, 2.6, { c: '#555' });

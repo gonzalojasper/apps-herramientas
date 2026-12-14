@@ -362,17 +362,17 @@
 
   /* ---------- Proyecto de ejemplo de una vivienda unifamiliar ---------- */
   function sample() {
-    var p = newProject({ rails: 2, te: 24 });
+    var p = newProject({ rails: 3, te: 24 });
     p.meta.kunde = 'Eva Nováková'; p.meta.objekt = 'Bytový rozváděč, 9 kVA'; p.meta.adresse = 'Hlavní 12, 110 00 Praha'; p.meta.bearbeiter = 'Petr Svoboda';
     var x = 0, r = 0;
     var put = function (t, pr, lab) { var it = addItem(p, t, pr, r, x); it.lab = lab || ''; x += itemW(it); return it; };
     var ls = function (In, lab) { return put('ls', { poles: '1P+N', ch: 'B', In: In }, lab); };
-    put('hs', { poles: '2P', In: 63 }, 'Hlavní vypínač');
-    put('spd', { 'var': 'Typ 2 · 1P+N' }, 'Svodič přepětí');
-    put('fi', { poles: '2P', In: 63, mA: 30, rt: 'A' }, 'Skupina chrániče 1');
+    put('hs', { poles: '4P', In: 63 }, 'Hlavní vypínač');
+    put('spd', { 'var': 'Typ 2 · 3P+N' }, 'Svodič přepětí');
+    put('fi', { poles: '4P', In: 63, mA: 30, rt: 'A' }, 'Skupina chrániče 1');
     ls(32, 'Varná deska'); ls(16, 'Pračka'); ls(16, 'Myčka'); ls(16, 'Trouba'); ls(16, 'Zásuvky u pracovní desky'); ls(10, 'Osvětlení v přízemí');
     r = 1; x = 0;
-    put('fi', { poles: '2P', In: 63, mA: 30, rt: 'A' }, 'Skupina chrániče 2');
+    put('fi', { poles: '4P', In: 63, mA: 30, rt: 'A' }, 'Skupina chrániče 2');
     ls(16, 'Ohřívač vody'); ls(16, 'Zásuvky v obýváku'); ls(16, 'Zásuvky v ložnicích'); ls(16, 'Zásuvky v koupelně'); ls(10, 'Osvětlení v patře'); ls(16, 'Venkovní rolety');
     put('rel', { 'var': 'Impulzní relé 1 NO' }, 'Osvětlení chodby');
     put('term', { 'var': 'Můstek středního vodiče (N), 12 svorek' }, '');
