@@ -1,43 +1,43 @@
-/* Contactorensimulator: stroomkringschema’s met contactoren, zelfhouding, vergrendeling en een tijdrelais. Je kunt de schakeling bedienen en storingen simuleren. */
+/* Simulador de contactores. Incluye circuitos de mando con autorretención, enclavamiento y relé temporizador. Permite accionar el circuito y simular fallas en tiempo real. */
 (function (G) {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
 
-  /* Verkorte contactnotatie: [Name, 'NO'|'NC'], tak = lijst in serie, knooppunt = lijst met parallelle takken */
+  /* Cada contacto se representa con un nombre y su tipo ('NO' o 'NC'). Una rama contiene contactos en serie y un nodo agrupa ramas en paralelo. */
   var C = function (k, t, lab) { return { k: k, t: t, lab: lab || k }; };
 
   function circuits() {
     return [
-      { id: 'halt', name: 'Zelfhouding (motorstarter)', info: 'Startknop S2, stopknop S1, motorbeveiligingsschakelaar F1 en contactor K1. K1 blijft aangetrokken via zijn eigen hulpcontact.',
-        inputs: [{ k: 'S2', lab: 'Start (S2)', kind: 'push' }, { k: 'S1', lab: 'Stop (S1)', kind: 'push' }, { k: 'F1', lab: 'Laat F1 uitschakelen', kind: 'toggle' }],
-        lamps: [{ k: 'K1', lab: 'Motor draait' }], faults: [['', 'Geen storing'], ['nohold', 'Zelfhoudcontact van K1 niet aangesloten'], ['s1no', 'Stopknop S1 aangesloten als maakcontact in plaats van verbreekcontact'], ['holdnc', 'Hulpcontact van K1 is een verbreekcontact (21/22) in plaats van een maakcontact (13/14)']],
+      { id: 'halt', name: 'Αυτοσυγκράτηση στην εκκίνηση κινητήρα', info: 'Με το S2 ο επαφέας K1 οπλίζει. Η βοηθητική του επαφή τον κρατά οπλισμένο και αφού αφήσεις το S2. Το S1 σταματά τον κινητήρα. Το F1 είναι ο διακόπτης προστασίας του κινητήρα.',
+        inputs: [{ k: 'S2', lab: 'Εκκίνηση (S2)', kind: 'push' }, { k: 'S1', lab: 'Στάση (S1)', kind: 'push' }, { k: 'F1', lab: 'Ρίξε το F1', kind: 'toggle' }],
+        lamps: [{ k: 'K1', lab: 'Ο κινητήρας δουλεύει' }], faults: [['', 'Χωρίς βλάβη'], ['nohold', 'Η επαφή αυτοσυγκράτησης του K1 είναι αποσυνδεδεμένη'], ['s1no', 'Το μπουτόν στάσης S1 είναι συνδεδεμένο ως NO αντί για NC'], ['holdnc', 'Η βοηθητική επαφή του K1 είναι συνδεδεμένη ως NC (21/22) αντί για NO (13/14)']],
         build: function (f) {
-          var s2 = [C('S2', 'NO', 'S2 έναρξη')], hold = [C('K1', f === 'holdnc' ? 'NC' : 'NO', 'K1')];
+          var s2 = [C('S2', 'NO', 'S2 εκκίνηση')], hold = [C('K1', f === 'holdnc' ? 'NC' : 'NO', 'K1')];
           var par = f === 'nohold' ? [s2] : [s2, hold];
-          return { rungs: [{ coil: 'K1', nodes: [[[C('F1', 'NC', 'F1')]], [[C('S1', f === 's1no' ? 'NO' : 'NC', 'S1 παύση')]], par] }], hints: {} };
+          return { rungs: [{ coil: 'K1', nodes: [[[C('F1', 'NC', 'F1')]], [[C('S1', f === 's1no' ? 'NO' : 'NC', 'S1 στάση')]], par] }], hints: {} };
         },
         test: function (S) {
           var r = [], ok;
           S.reset(); S.step(2);
-          ok = !S.q('K1'); r.push([ok, 'Begintoestand: K1 is afgevallen']);
+          ok = !S.q('K1'); r.push([ok, 'Αρχική κατάσταση: ο K1 είναι σε ηρεμία']);
           S.press('S2'); S.step(2); var ona = S.q('K1'); S.release('S2'); S.step(2);
-          r.push([ona, 'Druk op start: K1 trekt aan']);
-          r.push([S.q('K1') && !S.fl, 'Laat start los: K1 blijft aangetrokken door zelfhouding']);
+          r.push([ona, 'Μόλις πατήσεις το S2, ο K1 οπλίζει']);
+          r.push([S.q('K1') && !S.fl, 'Όταν αφήσεις το S2, η αυτοσυγκράτηση κρατά τον K1 οπλισμένο']);
           S.press('S1'); S.step(2); S.release('S1'); S.step(2);
-          r.push([!S.q('K1'), 'Druk op stop: K1 valt af en blijft uit']);
+          r.push([!S.q('K1'), 'Μόλις πατήσεις το S1, ο K1 πέφτει και μένει σε ηρεμία']);
           S.press('S2'); S.step(2); S.release('S2'); S.step(2); S.set('F1', true); S.step(2);
-          r.push([!S.q('K1'), 'De motorbeveiligingsschakelaar schakelt uit: K1 valt af']);
+          r.push([!S.q('K1'), 'Αν πέσει ο διακόπτης προστασίας του κινητήρα, πέφτει και ο K1']);
           S.set('F1', false); S.step(2);
-          r.push([!S.q('K1'), 'Herstel de motorbeveiliging: de motor start niet vanzelf opnieuw (herstartbeveiliging)']);
+          r.push([!S.q('K1'), 'Όταν επαναφέρεις το F1, η προστασία εμποδίζει τον κινητήρα να ξεκινήσει μόνος του']);
           return r;
         } },
-      { id: 'wende', exclusive: [['K1', 'K2']], name: 'Omkering van de draairichting met vergrendeling', info: 'K1 en K2 schakelen de motor rechtsom of linksom. Het verbreekcontact van K2 in de spoelkring van K1 en dat van K1 in de spoelkring van K2 vergrendelen elkaar. Zo voorkom je kortsluiting tussen fasen in de hoofdstroomkring.',
-        inputs: [{ k: 'S2', lab: 'Rechtsom (S2)', kind: 'push' }, { k: 'S3', lab: 'Linksom (S3)', kind: 'push' }, { k: 'S1', lab: 'Stop (S1)', kind: 'push' }, { k: 'F1', lab: 'Laat F1 uitschakelen', kind: 'toggle' }],
-        lamps: [{ k: 'K1', lab: 'Draait rechtsom' }, { k: 'K2', lab: 'Draait linksom' }], faults: [['', 'Geen storing'], ['nolock1', 'Verbreekcontact van K2 ontbreekt in de spoelkring van K1'], ['nolock2', 'Verbreekcontact van K1 ontbreekt in de spoelkring van K2'], ['nolockall', 'Vergrendeling ontbreekt']],
+      { id: 'wende', exclusive: [['K1', 'K2']], name: 'Αντιστροφή φοράς περιστροφής με μανδάλωση', info: 'Οι K1 και K2 ελέγχουν τις δύο φορές περιστροφής. Η επαφή NC κάθε επαφέα είναι σε σειρά με το πηνίο του άλλου. Έτσι η μανδάλωση αποτρέπει βραχυκύκλωμα μεταξύ φάσεων στο κύκλωμα ισχύος.',
+        inputs: [{ k: 'S2', lab: 'Μπροστά (S2)', kind: 'push' }, { k: 'S3', lab: 'Πίσω (S3)', kind: 'push' }, { k: 'S1', lab: 'Στάση (S1)', kind: 'push' }, { k: 'F1', lab: 'Ρίξε το F1', kind: 'toggle' }],
+        lamps: [{ k: 'K1', lab: 'Κίνηση μπροστά' }, { k: 'K2', lab: 'Κίνηση πίσω' }], faults: [['', 'Χωρίς βλάβη'], ['nolock1', 'Λείπει η επαφή NC του K2 από το κύκλωμα του πηνίου του K1'], ['nolock2', 'Λείπει η επαφή NC του K1 από το κύκλωμα του πηνίου του K2'], ['nolockall', 'Χωρίς μανδάλωση']],
         build: function (f) {
           var base = function (btn, self, other, lock) {
-            var nodes = [[[C('F1', 'NC', 'F1')]], [[C('S1', 'NC', 'S1 παύση')]], [[C(btn, 'NO', btn)], [C(self, 'NO', self)]]];
+            var nodes = [[[C('F1', 'NC', 'F1')]], [[C('S1', 'NC', 'S1 στάση')]], [[C(btn, 'NO', btn)], [C(self, 'NO', self)]]];
             if (lock) nodes.push([[C(other, 'NC', other)]]);
             return { coil: self, nodes: nodes };
           };
@@ -47,25 +47,25 @@
           var r = [];
           S.reset(); S.step(2);
           S.press('S2'); S.step(2); S.release('S2'); S.step(2);
-          r.push([S.q('K1') && !S.q('K2'), 'Rechtsom: K1 trekt aan en blijft aangetrokken']);
+          r.push([S.q('K1') && !S.q('K2'), 'Στην κίνηση μπροστά ο K1 οπλίζει και μένει οπλισμένος']);
           S.press('S3'); S.step(2); S.release('S3'); S.step(2);
-          r.push([!S.crash, 'Druk op linksom terwijl de motor rechtsom draait: K1 en K2 mogen nooit tegelijk aangetrokken zijn']);
+          r.push([!S.crash, 'Αν δώσεις εντολή για πίσω ενώ ο κινητήρας γυρίζει μπροστά, οι K1 και K2 δεν πρέπει ποτέ να βρεθούν οπλισμένοι ταυτόχρονα']);
           S.press('S1'); S.step(2); S.release('S1'); S.step(2);
-          r.push([!S.q('K1') && !S.q('K2'), 'Druk op stop: beide contactoren vallen af']);
+          r.push([!S.q('K1') && !S.q('K2'), 'Μόλις πατήσεις το S1, πέφτουν και οι δύο επαφείς']);
           S.press('S3'); S.step(2); S.release('S3'); S.step(2);
-          r.push([S.q('K2') && !S.q('K1'), 'Linksom: K2 trekt aan en blijft aangetrokken']);
+          r.push([S.q('K2') && !S.q('K1'), 'Στην κίνηση πίσω ο K2 οπλίζει και μένει οπλισμένος']);
           S.press('S2'); S.step(2); S.release('S2'); S.step(2);
-          r.push([!S.crash, 'Druk op rechtsom terwijl de motor linksom draait: de contactoren schakelen niet tegelijk in']);
+          r.push([!S.crash, 'Αν δώσεις εντολή για μπροστά ενώ ο κινητήρας γυρίζει πίσω, οι δύο επαφείς δεν οπλίζουν ταυτόχρονα']);
           return r;
         },
-        warn: function (S) { return S.crash ? 'KORTSLUITING: K1 en K2 waren tegelijk aangetrokken. De omkeercontacten zouden twee fasen in de hoofdstroomkring met elkaar verbinden. Vergrendel elke spoelkring met een verbreekcontact van de andere contactor. Kies Herstel om opnieuw te beginnen.' : ''; } },
-      { id: 'sd', name: 'Ster-driehoekschakeling met tijdrelais', info: 'K1 is de netcontactor, K2 de stercontactor en K3 de driehoekcontactor. Na de aanlooptijd van 3 s schakelt tijdrelais T1 van ster naar driehoek. De verbreekcontacten van K2 en K3 zorgen voor de onderlinge vergrendeling.',
-        inputs: [{ k: 'S2', lab: 'Start (S2)', kind: 'push' }, { k: 'S1', lab: 'Stop (S1)', kind: 'push' }, { k: 'F1', lab: 'Laat F1 uitschakelen', kind: 'toggle' }],
-        lamps: [{ k: 'K1', lab: 'Net K1' }, { k: 'K2', lab: 'Ster K2' }, { k: 'K3', lab: 'Driehoek K3' }], faults: [['', 'Geen storing'], ['nolock', 'Vergrendeling tussen K2 en K3 ontbreekt'], ['noT1', 'Tijdrelais T1 niet aangesloten (motor blijft in ster)']],
+        warn: function (S) { return S.crash ? 'Βραχυκύκλωμα. Οι K1 και K2 όπλισαν ταυτόχρονα. Οι επαφές αναστροφής θα ένωναν δύο φάσεις στο κύκλωμα ισχύος. Έλεγξε τη μανδάλωση. Κάθε πηνίο πρέπει να είναι σε σειρά με την επαφή NC του άλλου επαφέα. Πάτα «Επαναφορά».' : ''; } },
+      { id: 'sd', name: 'Εκκίνηση αστέρα–τριγώνου με χρονικό ρελέ', info: 'Ο K1 είναι ο κύριος επαφέας, ο K2 είναι του αστέρα και ο K3 του τριγώνου. Μετά την εκκίνηση, το χρονικό ρελέ T1 περνά τη συνδεσμολογία από αστέρα σε τρίγωνο με καθυστέρηση 3 s. Οι επαφές NC των K2 και K3 κάνουν τη μανδάλωση.',
+        inputs: [{ k: 'S2', lab: 'Εκκίνηση (S2)', kind: 'push' }, { k: 'S1', lab: 'Στάση (S1)', kind: 'push' }, { k: 'F1', lab: 'Ρίξε το F1', kind: 'toggle' }],
+        lamps: [{ k: 'K1', lab: 'Κύριος K1' }, { k: 'K2', lab: 'Αστέρας K2' }, { k: 'K3', lab: 'Τρίγωνο K3' }], faults: [['', 'Χωρίς βλάβη'], ['nolock', 'Λείπει η μανδάλωση μεταξύ K2 και K3'], ['noT1', 'Το χρονικό ρελέ T1 είναι αποσυνδεδεμένο (ο κινητήρας μένει συνδεδεμένος σε αστέρα)']],
         timers: { T1: 3000 }, exclusive: [['K2', 'K3']],
         build: function (f) {
-          var r1 = { coil: 'K1', nodes: [[[C('F1', 'NC', 'F1')]], [[C('S1', 'NC', 'S1 παύση')]], [[C('S2', 'NO', 'S2 έναρξη')], [C('K1', 'NO', 'K1')]]] };
-          var rt = { coil: 'T1', timer: true, nodes: f === 'noT1' ? [[[C('K1', 'NO', 'K1')]], [[C('S1', 'NO', 'ανοικτή')]]] : [[[C('K1', 'NO', 'K1')]]] };
+          var r1 = { coil: 'K1', nodes: [[[C('F1', 'NC', 'F1')]], [[C('S1', 'NC', 'S1 στάση')]], [[C('S2', 'NO', 'S2 εκκίνηση')], [C('K1', 'NO', 'K1')]]] };
+          var rt = { coil: 'T1', timer: true, nodes: f === 'noT1' ? [[[C('K1', 'NO', 'K1')]], [[C('S1', 'NO', 'nyitva')]]] : [[[C('K1', 'NO', 'K1')]]] };
           var r2 = { coil: 'K2', nodes: [[[C('K1', 'NO', 'K1')]], [[C('T1', 'NC', 'T1')]]].concat(f === 'nolock' ? [] : [[[C('K3', 'NC', 'K3')]]]) };
           var r3 = { coil: 'K3', nodes: [[[C('K1', 'NO', 'K1')]], [[C('T1', 'NO', 'T1')]]].concat(f === 'nolock' ? [] : [[[C('K2', 'NC', 'K2')]]]) };
           return { rungs: [r1, rt, r2, r3], hints: {} };
@@ -74,19 +74,19 @@
           var r = [];
           S.reset(); S.step(2);
           S.press('S2'); S.step(2); S.release('S2'); S.step(2);
-          r.push([S.q('K1') && S.q('K2') && !S.q('K3'), 'Start: K1 en K2 (ster) trekken aan']);
+          r.push([S.q('K1') && S.q('K2') && !S.q('K3'), 'Στην εκκίνηση οπλίζουν οι K1 και K2 (αστέρας)']);
           S.step(40);
-          r.push([S.q('K1') && !S.q('K2') && S.q('K3'), 'Na 3 s: K2 (ster) valt af en K3 (driehoek) trekt aan']);
-          r.push([!S.crash, 'K2 en K3 mogen bij het omschakelen nooit tegelijk aangetrokken zijn']);
+          r.push([S.q('K1') && !S.q('K2') && S.q('K3'), 'Μετά από 3 s πέφτει ο K2 και ο K3 συνδέει τον κινητήρα σε τρίγωνο']);
+          r.push([!S.crash, 'Στη μετάβαση οι K2 και K3 δεν πρέπει ποτέ να βρεθούν οπλισμένοι ταυτόχρονα']);
           S.press('S1'); S.step(2); S.release('S1'); S.step(5);
-          r.push([!S.q('K1') && !S.q('K2') && !S.q('K3'), 'Druk op stop: alle contactoren vallen af']);
+          r.push([!S.q('K1') && !S.q('K2') && !S.q('K3'), 'Μόλις πατήσεις το S1, πέφτουν όλοι οι επαφείς']);
           return r;
         },
-        warn: function (S) { return S.crash ? 'KORTSLUITING: K2 (ster) en K3 (driehoek) waren tegelijk aangetrokken. Bij het omschakelen ontbreekt de onderlinge vergrendeling. Kies Herstel om opnieuw te beginnen.' : ''; } }
+        warn: function (S) { return S.crash ? 'Βραχυκύκλωμα. Οι K2 (αστέρας) και K3 (τρίγωνο) όπλισαν ταυτόχρονα. Η μανδάλωση δεν λειτούργησε στη μετάβαση. Πάτα «Επαναφορά».' : ''; } }
     ];
   }
 
-  /* ---- Logica ---- */
+  /* ---- Lógica ---- */
   function Sim(def, fault) {
     var me = this; me.def = def; me.fault = fault || ''; me.model = def.build(me.fault);
     me.in = {}; me.coil = {}; me.mech = {}; me.acc = {}; me.timers = def.timers || {}; me.crash = false; me.fl = false;
@@ -134,9 +134,9 @@ Sim.prototype.step = function (n) {
   Sim.prototype.set = function (k, v) { this.in[k] = v; this.eval(); };
   Sim.prototype.q = function (k) { return !!this.mech[k]; };
 
-  /* ---- Tekenen ---- */
+  /* ---- Dibujo ---- */
   function symbolContact(x, y, c, closed, power) {
-    // x,y: midden van de linkeraansluiting, breedte 44
+    // x,y indica el centro del borne izquierdo. El ancho es 44.
     var col = power ? '#0E9F4F' : '#1B2028', s = '';
     s += '<line x1="' + x + '" y1="' + y + '" x2="' + (x + 12) + '" y2="' + y + '" stroke="' + col + '" stroke-width="2"/><line x1="' + (x + 32) + '" y1="' + y + '" x2="' + (x + 44) + '" y2="' + y + '" stroke="' + (power && closed ? '#0E9F4F' : '#1B2028') + '" stroke-width="2"/>';
     s += '<line x1="' + (x + 12) + '" y1="' + (y - 8) + '" x2="' + (x + 12) + '" y2="' + (y + 8) + '" stroke="' + col + '" stroke-width="2"/><line x1="' + (x + 32) + '" y1="' + (y - 8) + '" x2="' + (x + 32) + '" y2="' + (y + 8) + '" stroke="' + col + '" stroke-width="2"/>';
@@ -144,7 +144,7 @@ Sim.prototype.step = function (n) {
     if (c.k === 'F1') s += '<path d="M' + (x + 16) + ' ' + (y + 12) + ' h12 v-4" fill="none" stroke="' + col + '" stroke-width="1.2"/>';
     if (!closed && c.t === 'NO') s += '<line x1="' + (x + 12) + '" y1="' + y + '" x2="' + (x + 32) + '" y2="' + y + '" stroke="#C3C9D0" stroke-width="0" />';
     s += '<text x="' + (x + 22) + '" y="' + (y - 14) + '" font-size="10" text-anchor="middle" font-family="Arial" fill="#1B2028" font-weight="700">' + esc(c.lab) + '</text>';
-    s += '<text x="' + (x + 22) + '" y="' + (y + 22) + '" font-size="8" text-anchor="middle" font-family="Arial" fill="#6B7480">' + (c.t === 'NO' ? 'Maakcontact' : 'Verbreekcontact') + '</text>';
+    s += '<text x="' + (x + 22) + '" y="' + (y + 22) + '" font-size="8" text-anchor="middle" font-family="Arial" fill="#6B7480">' + (c.t === 'NO' ? 'Επαφή NO' : 'Επαφή NC') + '</text>';
     return s;
   }
   function draw(sim) {
@@ -160,11 +160,11 @@ Sim.prototype.step = function (n) {
     s += '<text x="18" y="8" font-size="9" font-family="Arial" fill="#7A4A21" font-weight="700" text-anchor="middle">L1</text><text x="' + (W - 18) + '" y="8" font-size="9" font-family="Arial" fill="#2A6FDB" font-weight="700" text-anchor="middle">N</text>';
     layouts.forEach(function (L) {
       var r = L.r, ymain = L.y + 36, xx = 18, powered = true;
-      s += '<text x="26" y="' + (L.y + 8) + '" font-size="8.5" font-family="Arial" fill="#6B7480" font-weight="700">Stroompad ' + (layouts.indexOf(L) + 1) + (r.timer ? ' · tijdrelais ' + (sim.timers[r.coil] / 1000) + ' s' : '') + '</text>';
+      s += '<text x="26" y="' + (L.y + 8) + '" font-size="8.5" font-family="Arial" fill="#6B7480" font-weight="700">' + (layouts.indexOf(L) + 1) + '. κλάδος ελέγχου' + (r.timer ? ' · χρονικό ρελέ: ' + (sim.timers[r.coil] / 1000) + ' s' : '') + '</text>';
       r.nodes.forEach(function (n) {
         var nodeOk = n.some(function (b) { return b.every(function (c) { return sim.closed(c); }); });
         var segW = 44 + 16, x1 = xx + 8, x2 = xx + 8 + 44;
-        // ingangsrail bij parallelle takken
+        // barra de entrada de las ramas en paralelo
         if (n.length > 1) {
           var yb = ymain + (n.length - 1) * 54;
           s += '<line x1="' + xx + '" y1="' + ymain + '" x2="' + x1 + '" y2="' + ymain + '" stroke="' + (powered ? '#0E9F4F' : '#1B2028') + '" stroke-width="2"/>';
@@ -182,10 +182,10 @@ Sim.prototype.step = function (n) {
           if (n.length === 1) { s += '<line x1="' + xx + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" stroke="' + (powered ? '#0E9F4F' : '#1B2028') + '" stroke-width="2"/>'; }
           else { s += '<line x1="' + x1 + '" y1="' + yy + '" x2="' + x1 + '" y2="' + yy + '" stroke="#1B2028"/>'; }
         });
-        xx = x2; powered = powered && nodeOk; if (n.length === 1) { /* rijafstand: breedte van het contact */ }
+        xx = x2; powered = powered && nodeOk; if (n.length === 1) { /* espacio según el ancho del contacto */ }
         xx += 8;
       });
-      // spoel
+      // bobina
       var on = !!sim.coil[r.coil], cx = Math.max(xx + 30, W - 90);
       s += '<line x1="' + xx + '" y1="' + ymain + '" x2="' + (cx - 16) + '" y2="' + ymain + '" stroke="' + (powered ? '#0E9F4F' : '#1B2028') + '" stroke-width="2"/>';
       s += '<rect x="' + (cx - 16) + '" y="' + (ymain - 14) + '" width="32" height="28" rx="2" fill="' + (on ? '#DCFCE7' : '#fff') + '" stroke="' + (on ? '#0E9F4F' : '#1B2028') + '" stroke-width="2"/><text x="' + cx + '" y="' + (ymain + 4) + '" font-size="12" text-anchor="middle" font-family="Arial" font-weight="800" fill="#1B2028">' + esc(r.coil) + '</text>';
