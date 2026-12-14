@@ -1,0 +1,69 @@
+<!doctype html><html lang="it-IT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><title>Calcolatore di preventivi e margini · SplitTrace</title>
+<style>
+:root{--n:#0d2447;--c:#00a8d6;--o:#e8720c;--g:#15803d;--r:#c62828}
+*{box-sizing:border-box;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#eef2f8;color:#1b2433;font-size:16px;padding-bottom:132px}
+header{background:var(--n);color:#fff;padding:18px 16px 14px;border-bottom:5px solid var(--c)}header small{display:block;letter-spacing:3px;font-size:11px;color:#6fd8f5;font-weight:700}h1{font-size:23px;line-height:1.15;margin-top:4px;text-transform:uppercase}
+header p{font-size:13px;color:#cfdcf3;margin-top:6px}
+main{max-width:560px;margin:0 auto;padding:12px}
+section{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(13,36,71,.08)}h2{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--n);margin-bottom:6px}
+label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef1f6;font-size:15px}label:last-child{border:0}label span{flex:1}
+input[type=text]{width:118px;font-size:18px;font-weight:700;text-align:right;padding:9px 10px;border:2px solid #cfd9ea;border-radius:10px;background:#fffbea;color:var(--n)}input:focus{outline:3px solid var(--c);border-color:var(--c)}
+input[type=checkbox]{width:26px;height:26px;accent-color:var(--c)}
+.l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-bottom:1px solid #eef1f6}.l b{font-variant-numeric:tabular-nums}
+button{width:100%;font-size:16px;font-weight:800;padding:14px;border-radius:12px;border:0;background:var(--o);color:#fff;margin-top:8px}button.s{background:#e3e9f3;color:var(--n)}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--n);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:28px}
+footer div{text-align:center}footer small{display:block;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9fb6dc}footer strong{font-size:26px;font-variant-numeric:tabular-nums}
+#profit.pos{color:#6ee7a0}#profit.neg{color:#ff9d9d}
+.note{font-size:12.5px;color:#5b667a;line-height:1.45}
+@media (max-width:375px){footer{gap:16px}footer div{min-width:0;overflow-wrap:anywhere}}
+</style></head><body>
+<header><small>SplitTrace</small><h1>Calcola preventivo e margine</h1><p>Inserisci i tuoi importi in euro. I valori iniziali sono un esempio.</p></header>
+<main>
+<section><h2>Manodopera e uscita</h2>
+<label><span>Diritto di uscita (€)</span><input type="text" inputmode="decimal" id="call" value="50"></label>
+<label><span>Ore di manodopera</span><input type="text" inputmode="decimal" id="hours" value="1,5"></label>
+<label><span>Tariffa oraria (€/h)</span><input type="text" inputmode="decimal" id="rate" value="40"></label></section>
+<section><h2>Ricambi e trasferta</h2>
+<label><span>Costo dei ricambi (€)</span><input type="text" inputmode="decimal" id="parts" value="60"></label>
+<label><span>Ricarico sui ricambi (%)</span><input type="text" inputmode="decimal" id="markup" value="30"></label>
+<label><span>Chilometri andata e ritorno</span><input type="text" inputmode="decimal" id="km" value="20"></label>
+<label><span>Costo al chilometro (€/km)</span><input type="text" inputmode="decimal" id="ckm" value="0,60"></label></section>
+<section><h2>Spese generali e IVA</h2>
+<label><span>Spese generali per l’intervento (€)</span><input type="text" inputmode="decimal" id="over" value="20"></label>
+<label><span>Applica l’IVA</span><input type="checkbox" id="ivaon" checked></label>
+<label><span>Aliquota IVA (%)</span><input type="text" inputmode="decimal" id="iva" value="22"></label></section>
+<section><h2>Riepilogo</h2>
+<div class="l"><span>Manodopera</span><b id="o_lab"></b></div><div class="l"><span>Ricambi con ricarico</span><b id="o_par"></b></div><div class="l"><span>Trasferta addebitata</span><b id="o_tra"></b></div>
+<div class="l"><span>Subtotale IVA esclusa</span><b id="o_sub"></b></div><div class="l"><span>IVA</span><b id="o_iva"></b></div>
+<div class="l"><span>Costi totali (ricambi, trasferta e spese generali)</span><b id="o_cos"></b></div><div class="l"><span>Utile per ora di lavoro</span><b id="o_ph"></b></div><div class="l"><span>Margine sul totale IVA esclusa</span><b id="o_mar"></b></div>
+<button id="copy">Copia il preventivo</button><button class="s" id="reset">Ripristina i valori di esempio</button></section>
+<p class="note">L’utile è calcolato prima di sottrarre il tuo compenso. Verifica con il tuo commercialista come applicare l’IVA. I valori che inserisci restano su questo dispositivo.</p>
+</main>
+<footer><div><small>Totale preventivo</small><strong id="total"></strong></div><div><small>Utile</small><strong id="profit"></strong></div></footer>
+<script>
+const ids=["call","hours","rate","parts","markup","km","ckm","over","iva"],$=i=>document.getElementById(i),KEY="splitQuote-it";
+const defaults=Object.fromEntries(ids.map(i=>[i,$(i).value]));
+function calc(v){const lab=v.hours*v.rate,par=v.parts*(1+v.markup/100),tra=v.km*v.ckm,sub=v.call+lab+par+tra,iva=v.ivaon?sub*v.iva/100:0,cos=v.parts+tra+v.over,profit=sub-cos;
+return{lab,par,tra,sub,iva,total:sub+iva,cos,profit,ph:v.hours>0?profit/v.hours:0,mar:sub>0?profit/sub:0}}
+const money=new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",useGrouping:"always"}).format;
+const percent=new Intl.NumberFormat("it-IT",{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1}).format;
+const quantity=new Intl.NumberFormat("it-IT",{maximumSignificantDigits:21}).format;
+function read(){
+const v=Object.fromEntries(ids.map(i=>{
+const value=$(i).value.trim().replace(",",".");
+const number=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)?Number(value):0;
+return [i,Number.isFinite(number)?number:0];
+}));
+v.ivaon=$("ivaon").checked;return v
+}
+function draw(){const v=read(),r=calc(v);for(const k of ["lab","par","tra","sub","iva","cos","ph"])$("o_"+k).textContent=money(r[k]);$("o_mar").textContent=percent(r.mar);
+$("total").textContent=money(r.total);$("profit").textContent=money(r.profit);$("profit").className=r.profit<0?"neg":"pos";
+try{localStorage.setItem(KEY,JSON.stringify({...Object.fromEntries(ids.map(i=>[i,$(i).value])),ivaon:v.ivaon}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){ids.forEach(i=>{if(s[i]!==undefined)$(i).value=s[i]});$("ivaon").checked=s.ivaon}}catch(e){}
+document.addEventListener("input",draw);
+$("reset").onclick=()=>{ids.forEach(i=>$(i).value=defaults[i]);$("ivaon").checked=true;draw()};
+$("copy").onclick=async()=>{const v=read(),r=calc(v),t=["Preventivo · SplitTrace","Diritto di uscita: "+money(v.call),"Manodopera: "+quantity(v.hours)+" h × "+money(v.rate)+"/h = "+money(r.lab),"Ricambi: "+money(r.par),"Trasferta: "+quantity(v.km)+" km = "+money(r.tra),"IVA: "+(v.ivaon?money(r.iva):"non applicata"),"Totale: "+money(r.total)].join("\n");
+try{await navigator.clipboard.writeText(t);$("copy").textContent="Preventivo copiato"}catch(e){prompt("Copia il testo del preventivo:",t)}setTimeout(()=>$("copy").textContent="Copia il preventivo",1600)};
+draw();
+</script></body></html>
