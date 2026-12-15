@@ -325,19 +325,19 @@
     var add = function (lvl, t, d) { out.push({ lvl: lvl, t: t, d: d }); };
     if (!proj.items.length) { add('info', 'El cuadro está vacío', 'Arrastra un equipo a un carril DIN para ver aquí los puntos que debes revisar.'); return out; }
     var hs = proj.items.filter(function (i) { return i.t === 'hs'; });
-    if (!hs.length) add('warn', 'Falta el interruptor general', 'Comprueba con un instalador autorizado que un interruptor general o un interruptor-seccionador permita desconectar el cuadro según el REBT.');
-    if (!proj.items.some(function (i) { return i.t === 'spd'; })) add('info', 'Revisa la protección contra sobretensiones', 'El proyecto no incluye un protector contra sobretensiones transitorias. Pide a un instalador autorizado que evalúe el riesgo y determine si se necesita según el REBT.');
+    if (!hs.length) add('warn', 'Falta el interruptor general', 'Comprueba con un instalador autorizado que un interruptor general o un interruptor-seccionador permita desconectar el cuadro según el REBT (ITC-BT-17).');
+    if (!proj.items.some(function (i) { return i.t === 'spd'; })) add('info', 'Revisa la protección contra sobretensiones', 'El proyecto no incluye un protector contra sobretensiones transitorias. Pide a un instalador autorizado que evalúe el riesgo y determine si se necesita según el REBT (ITC-BT-23).');
     g.groups.forEach(function (gr, idx) {
       var no = 'Grupo ' + (idx + 1);
       if (!gr.fi && !gr.own) {
         var short = gr.circuits.filter(function (c) { return c.t === 'ls' && c.p.In <= 32; });
-        if (short.length) add('warn', 'Falta protección diferencial', 'Interruptores automáticos de hasta 32 A sin un interruptor diferencial aguas arriba: ' + short.length + '. Consulta con un instalador autorizado cuáles requieren protección diferencial de hasta 30 mA según el REBT.');
+        if (short.length) add('warn', 'Falta protección diferencial', 'Interruptores automáticos de hasta 32 A sin un interruptor diferencial aguas arriba: ' + short.length + '. Consulta con un instalador autorizado cuáles requieren protección diferencial de hasta 30 mA según el REBT (ITC-BT-24 e ITC-BT-25).');
       }
       if (gr.fi) {
         var mx = gr.circuits.reduce(function (m, c) { return Math.max(m, currentOf(c)); }, 0);
         if (mx > gr.fi.p.In) add('warn', 'Revisa la corriente nominal del diferencial (' + no + ')', 'El interruptor automático (' + mx + ' A) tiene una corriente nominal superior a la del interruptor diferencial (' + gr.fi.p.In + ' A). Comprueba que la protección aguas arriba proteja al diferencial contra sobrecargas.');
-        if (gr.circuits.length > 6) add('info', 'Muchos circuitos en un solo diferencial (' + no + ')', 'Circuitos conectados a este diferencial: ' + gr.circuits.length + '. Si salta, todos quedan sin alimentación. Distribúyelos entre varios interruptores diferenciales para limitar el corte.');
-        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return c.t === 'ls' && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(c.p.poles); })) add('info', 'Diferencial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Consulta con un instalador autorizado si este grupo requiere protección diferencial de hasta 30 mA según el REBT.');
+        if (gr.circuits.length > 5) add('warn', 'Muchos circuitos en un solo diferencial (' + no + ')', 'Circuitos conectados a este diferencial: ' + gr.circuits.length + '. En vivienda, la ITC-BT-25 pide como mínimo un diferencial por cada cinco circuitos. Repártelos entre varios diferenciales.');
+        if (gr.fi.p.mA > 30 && gr.circuits.some(function (c) { return c.t === 'ls' && c.p.In <= 32 && /^(1P|1P\+N|2P)$/.test(c.p.poles); })) add('info', 'Diferencial de ' + gr.fi.p.mA + ' mA (' + no + ')', 'Consulta con un instalador autorizado si este grupo requiere protección diferencial de hasta 30 mA según el REBT (ITC-BT-24 e ITC-BT-25).');
       }
     });
     var hsI = hs.length ? hs.reduce(function (m, h) { return Math.max(m, h.p.In); }, 0) : 0;

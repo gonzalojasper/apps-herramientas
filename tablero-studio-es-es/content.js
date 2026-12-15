@@ -64,7 +64,8 @@ window.SQC = {
   normen: [
     ['REBT', 'Reglamento Electrotécnico para Baja Tensión (España). Es la referencia para las instalaciones interiores; consulta siempre el texto vigente.'],
     ['Instalador autorizado', 'El diseño definitivo, la ejecución, las verificaciones y la documentación oficial corresponden a un instalador autorizado.'],
-    ['IEC 60364', 'Serie internacional sobre instalaciones eléctricas de baja tensión.'],
+    ['UNE-HD 60364', 'Instalaciones eléctricas de baja tensión (versión española armonizada de IEC 60364). La parte 6 trata la verificación.'],
+    ['ITC-BT (instrucciones del REBT)', 'ITC-BT-17: mando y protección (IGA). ITC-BT-19: secciones y caída de tensión. ITC-BT-23: sobretensiones. ITC-BT-24: protección contra contactos. ITC-BT-25: circuitos interiores de vivienda.'],
     ['IEC 61557', 'Instrumentos de medida y ensayo para verificar las medidas de protección eléctrica.'],
     ['IEC 61439', 'Conjuntos de aparamenta de baja tensión. Consulta también la documentación del fabricante.'],
     ['Seguridad en el trabajo', 'Aplica las cinco reglas de oro antes de intervenir sin tensión.'],
