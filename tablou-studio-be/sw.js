@@ -1,0 +1,5 @@
+const V='tsbe-v1';
+const FILES=['./','index.html','styles.css?v=b4','lib.js?v=b7','render.js?v=b10','pdf.js?v=b2','sim.js?v=b1','content.js?v=b2','app.js?v=b9','manifest.webmanifest','icon.svg','icon-192.png','fonts/figtree.woff2','fonts/bricolage-grotesque.woff2'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tsbe-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(x=>{if(x.ok){const c=x.clone();caches.open(V).then(ch=>ch.put('index.html',c))}return x}).catch(()=>caches.match('index.html')));return}e.respondWith(caches.match(e.request,{ignoreSearch:false}).then(r=>r||fetch(e.request).then(x=>{const c=x.clone();caches.open(V).then(ch=>ch.put(e.request,c));return x}).catch(()=>caches.match('index.html'))))});
